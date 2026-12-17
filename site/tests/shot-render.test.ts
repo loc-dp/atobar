@@ -81,10 +81,14 @@ for (const page of pages) {
 
     it('puts every menu bar strip on the menu bar material', () => {
       const strips = pictures.filter((p) => p.dataset.kind === 'menubar');
+      // Each style strip is drawn twice: in the stage's menu bar and in the preview under its control
       expect(strips.map((p) => p.dataset.shot).sort()).toEqual([
         'menubar-all',
+        'menubar-all',
+        'menubar-compact',
         'menubar-compact',
         'menubar-themes',
+        'menubar-variants',
         'menubar-variants',
       ]);
       for (const picture of strips) {

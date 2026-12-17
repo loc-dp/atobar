@@ -408,24 +408,26 @@ final class ProcessActionTests: XCTestCase {
     }
 
     func testLiveMembersFindsARealHelperProcess() throws {
-        // A signed copy of /bin/sleep placed in a fake app's Contents/MacOS, so it is a real helper.
+        // A small program of our own placed in a fake app's Contents/MacOS, so it is a real helper.
+        // It is not a copy of /bin/sleep: a re-signed copy of an Apple binary can be killed by the
+        // system shortly after it starts, which made this test fail now and then on CI runners.
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("atobar-members-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let macOS = dir.appendingPathComponent("Fake.app/Contents/MacOS")
         try FileManager.default.createDirectory(at: macOS, withIntermediateDirectories: true)
-        let exe = macOS.appendingPathComponent("sleep")
-        try FileManager.default.copyItem(atPath: "/bin/sleep", toPath: exe.path)
-        let sign = Process()
-        sign.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
-        sign.arguments = ["-s", "-", "-f", exe.path]
-        sign.standardError = FileHandle.nullDevice
-        try sign.run()
-        sign.waitUntilExit()
-        try XCTSkipUnless(sign.terminationStatus == 0, "codesign unavailable")
+        let source = dir.appendingPathComponent("idle.c")
+        try "#include <unistd.h>\nint main(void) { sleep(60); return 0; }\n".write(to: source, atomically: true, encoding: .utf8)
+        let exe = macOS.appendingPathComponent("idle")
+        let compile = Process()
+        compile.executableURL = URL(fileURLWithPath: "/usr/bin/cc")
+        compile.arguments = ["-o", exe.path, source.path]
+        compile.standardError = FileHandle.nullDevice
+        do { try compile.run() } catch { throw XCTSkip("no C compiler: \(error)") }
+        compile.waitUntilExit()
+        try XCTSkipUnless(compile.terminationStatus == 0, "C compiler unavailable")
 
         let child = Process()
         child.executableURL = exe
-        child.arguments = ["30"]
         try child.run()
         defer { child.terminate(); child.waitUntilExit() }
 
@@ -443,7 +445,9 @@ final class ProcessActionTests: XCTestCase {
         let again = ProcessIdentityReader.read(pid: child.processIdentifier)
         let seen = "again \(String(describing: again)), bundle there \(String(describing: again?.path.flatMap { ProcessAppResolver.helperBundle(forExecutable: $0) })), "
             + "later \(ProcessGroupMembers.live(bundlePath: bundle).count), own \(ProcessGroupMembers.live(bundlePath: bundle, ownUID: identity.uid).count)"
-        XCTAssertEqual(members.map(\.pid), [child.processIdentifier], "bundle \(bundle); \(seen)")
+        XCTAssertEqual(
+            members.map(\.pid), [child.processIdentifier],
+            "bundle \(bundle); \(seen); child running \(child.isRunning)")
         XCTAssertEqual(members.first?.startTime, identity.startTime)
         XCTAssertEqual(members.first?.uid, getuid())
         // Another owner id keeps nothing, and a different bundle path matches nothing.

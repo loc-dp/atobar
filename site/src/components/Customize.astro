@@ -122,6 +122,17 @@ const colourName = `cz-colour-${locale}`;
             ))
           }
         </div>
+        <div class="cz-preview cz-preview--style" aria-hidden="true">
+          <div class="cz-preview__bar mac-bar">
+            {
+              styles.map((style) => (
+                <div class="cz-strip" data-style={style.id} style={`--w: ${style.width}`}>
+                  <Shot name={style.shot} locale={locale} class="cz-strip__shot" alt="" />
+                </div>
+              ))
+            }
+          </div>
+        </div>
         <div class="cz-notes">
           {
             styles.map((style) => (
@@ -545,10 +556,44 @@ const colourName = `cz-colour-${locale}`;
     container-type: inline-size;
   }
 
+  /* The render is scaled to the crop's width, so the row offset below (in cqw) stays exact */
+  .cz-preview__crop :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
   .cz-preview__crop :global(.cz-preview__shot) {
     display: block;
     transform: translateY(calc(var(--row) * -30 / 277 * 100cqw));
     transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  /* The menu bar style, shown right under its control: the stage's own bar is far above the
+     controls, so on a short window the change is out of sight when you click. */
+  .cz-preview--style {
+    margin-top: var(--space-4);
+  }
+
+  .cz-preview__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    width: 100%;
+    height: 24px;
+    overflow: hidden;
+    border-radius: 6px;
+    box-shadow: var(--shadow-popover);
+  }
+
+  .cz-preview__bar .cz-strip {
+    justify-items: center;
+  }
+
+  /* Wide renders shrink to fit the card; narrow ones stay at true size */
+  .cz-preview__bar .cz-strip :global(.cz-strip__shot) {
+    width: min(calc(var(--w) * 1px), 100%);
   }
 
   .cz-swatches {
@@ -713,6 +758,10 @@ const colourName = `cz-colour-${locale}`;
 
     .cz-preview__crop {
       aspect-ratio: auto;
+    }
+
+    .cz-preview--style {
+      display: none;
     }
   }
 
