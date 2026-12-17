@@ -312,11 +312,16 @@ AtoBar was previously named **StatBar**. On first launch, AtoBar copies `~/Libra
 
 AtoBar is free and open source, and a donation is optional: it changes nothing in the app. If it is useful to you, you can support it on [Ko-fi](https://ko-fi.com/locdp).
 
-In Vietnam you can also donate by bank transfer: scan the VietQR code below with any banking app.
-
-<p align="center"><img src="docs/images/vietqr.png" alt="VietQR code for donating to AtoBar by bank transfer" width="260"></p>
-
 The goal is **$99 a year** for an Apple Developer ID. With it AtoBar can be signed and notarized, which removes the Gatekeeper warning on first launch, lets AtoBar list its own actions in Shortcuts and allows an official Homebrew Cask.
+
+<details>
+<summary>In Vietnam: donate by bank transfer (VietQR)</summary>
+
+<br>
+
+<img src="docs/images/vietqr.png" alt="VietQR code for donating to AtoBar by bank transfer" width="200">
+
+</details>
 
 ---
 
