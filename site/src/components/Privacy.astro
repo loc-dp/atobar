@@ -1,0 +1,388 @@
+---
+/**
+ * Section 5, "Private by design": three plain statements, then every host the app contacts,
+ * as a numbered listing (hosts verbatim from the README's "Network and privacy" table).
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import { HOSTS } from '../data/hosts';
+import { REPO_URL } from '../lib/release';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const securityUrl = `${REPO_URL}/blob/main/SECURITY.md`;
+const readmeUrl = `${REPO_URL}#network-and-privacy`;
+const statements = ['s1', 's2', 's3'] as const;
+---
+
+<section class="pv" id="privacy" aria-labelledby="pv-title">
+  <div class="container pv__grid">
+    <div class="pv__lead">
+      <h2 id="pv-title">{t(locale, 'privacy.title')}</h2>
+      <p class="pv__intro"><Text text={t(locale, 'privacy.intro')} /></p>
+      <ul class="pv-points" role="list">
+        {
+          statements.map((s) => (
+            <li class="pv-point">
+              <h3>{t(locale, `privacy.${s}.title`)}</h3>
+              <p><Text text={t(locale, `privacy.${s}.body`)} /></p>
+              {s === 's1' && (
+                <p class="pv-point__path">
+                  <code translate="no">~/Library/Application Support/AtoBar</code>
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="pv__hosts">
+      <div class="pv-card">
+        <div class="pv-card__head">
+          <h3 id="pv-hosts-title"><Text text={t(locale, 'privacy.tableTitle')} /></h3>
+          <span class="mono pv-card__count">{t(locale, 'privacy.hostsCount', { n: HOSTS.length })}</span>
+        </div>
+        <div class="pv-notch" aria-hidden="true"></div>
+        <div class="pv-cols" aria-hidden="true">
+          <span></span>
+          <span>{t(locale, 'privacy.colHost')}</span>
+          <span>{t(locale, 'privacy.colWhen')}</span>
+          <span>{t(locale, 'privacy.colSent')}</span>
+        </div>
+        <ol class="pv-list" role="list" aria-labelledby="pv-hosts-title">
+          {
+            HOSTS.map((h, i) => (
+              <li class="pv-row" data-host={h.host}>
+                <span class="pv-row__n mono" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                <div class="pv-row__host">
+                  {h.labelKey && <span class="pv-row__label">{t(locale, h.labelKey)}</span>}
+                  <code translate="no">
+                    {h.host.split('.').map((part, j) => (
+                      <>
+                        {j > 0 && (
+                          <>
+                            .<wbr />
+                          </>
+                        )}
+                        <span class="pv-row__seg">{part}</span>
+                      </>
+                    ))}
+                  </code>
+                </div>
+                <dl class="pv-row__meta">
+                  <div class="pv-row__when">
+                    <dt>{t(locale, 'privacy.colWhen')}</dt>
+                    <dd>{t(locale, h.whenKey)}</dd>
+                  </div>
+                  <div class="pv-row__sent">
+                    <dt>{t(locale, 'privacy.colSent')}</dt>
+                    <dd><Text text={t(locale, h.sentKey)} /></dd>
+                  </div>
+                </dl>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="pv-card__foot">
+          <span class="mono" aria-hidden="true">—</span>
+          {t(locale, 'privacy.docker')}
+        </p>
+      </div>
+      <p class="pv-links">
+        <a href={securityUrl}><Text text={t(locale, 'privacy.security')} /><span aria-hidden="true"> →</span></a>
+        <a href={readmeUrl}><Text text={t(locale, 'privacy.readme')} /><span aria-hidden="true"> →</span></a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pv {
+    padding-block: var(--section-pad);
+  }
+
+  .pv__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10));
+    align-items: start;
+  }
+
+  .pv__lead h2 {
+    padding-block: 0.04em;
+  }
+
+  .pv__intro {
+    max-width: 40ch;
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  /* Three statements, no cards: a sentence each, dotted hairlines between */
+  .pv-points {
+    margin: var(--space-7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pv-point {
+    padding-block: var(--space-5);
+    border-top: 1px dotted var(--ink-2);
+  }
+
+  .pv-point:last-child {
+    border-bottom: 1px dotted var(--ink-2);
+  }
+
+  .pv-point h3 {
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  :lang(vi) .pv-point h3 {
+    line-height: 1.35;
+  }
+
+  .pv-point p {
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .pv-point__path code {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- The host card: a numbered code listing --------------------------------------------- */
+
+  .pv-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+
+  .pv-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .pv-card__head h3 {
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .pv-card__count {
+    flex: none;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  /* A notched divider: a hairline that ends in short ticks at both edges */
+  .pv-notch {
+    position: relative;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .pv-notch::before,
+  .pv-notch::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 1px;
+    height: 7px;
+    background: var(--ink-2);
+  }
+
+  .pv-notch::before {
+    left: var(--space-5);
+  }
+
+  .pv-notch::after {
+    right: var(--space-5);
+  }
+
+  .pv-cols,
+  .pv-row {
+    display: grid;
+    grid-template-columns: 2.5ch minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-4);
+    padding-inline: var(--space-5);
+  }
+
+  .pv-cols {
+    padding-block: var(--space-3) var(--space-2);
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .pv-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pv-row {
+    align-items: baseline;
+    min-height: 48px;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .pv-row__n {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  .pv-row__host {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  /* Host names break only after a dot ("geocoding-api.open-meteo.com" never splits at a hyphen) */
+  .pv-row__host code {
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .pv-row__seg {
+    white-space: nowrap;
+  }
+
+  .pv-row__label {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  /* The dl spans the row's last two columns and shares their tracks */
+  .pv-row__meta {
+    grid-column: 3 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .pv-row__meta dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pv-row__meta dd {
+    margin: 0;
+    font-size: var(--step-small);
+    line-height: 1.45;
+  }
+
+  .pv-row__when dd {
+    color: var(--ink-2);
+  }
+
+  .pv-card__foot {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--line);
+    background: var(--ground);
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .pv-card__foot .mono {
+    color: var(--ink-2);
+  }
+
+  .pv-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-4);
+    font-size: var(--step-small);
+  }
+
+  .pv-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pv-links a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @media (max-width: 1099.98px) {
+    .pv__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Phones: each host is a small block with its own labels */
+  @media (max-width: 699.98px) {
+    .pv-cols {
+      display: none;
+    }
+
+    .pv-row {
+      grid-template-columns: 2.5ch minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+
+    .pv-row__meta {
+      grid-column: 2;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+
+    .pv-row__meta dt {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      color: var(--ink-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .pv-row__when dd {
+      color: var(--ink);
+    }
+  }
+</style>

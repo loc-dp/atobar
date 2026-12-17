@@ -1,0 +1,221 @@
+---
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import { downloadHref, getRelease, REPO_URL } from '../lib/release';
+import LiveDesktop from './desktop/LiveDesktop.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const release = await getRelease();
+const download = downloadHref(release);
+const intlLocale = locale === 'vi' ? 'vi-VN' : 'en-GB';
+
+// Only facts the release actually carries; nothing renders as "undefined" or an empty date.
+const facts: string[] = [];
+if (release) {
+  facts.push(`v${release.version}`);
+  if (release.dmgSizeBytes && release.dmgSizeBytes > 0) {
+    const mb = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(release.dmgSizeBytes / 1e6);
+    facts.push(`${mb} MB`);
+  }
+  const published = release.date ? new Date(release.date) : null;
+  if (published && !Number.isNaN(published.getTime())) {
+    const date = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric' }).format(
+      published,
+    );
+    facts.push(t(locale, 'hero.released', { date }));
+  }
+}
+const trustParts = t(locale, 'hero.trust').split(' · ');
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__copy">
+    <div class="hero__lead">
+      <h1 id="hero-title">{t(locale, 'hero.title')}</h1>
+      <p class="hero__sub"><Text text={t(locale, 'hero.subhead')} /></p>
+    </div>
+    <div class="hero__actions">
+      <div class="hero__ctas">
+        <a class="btn btn--primary hero__download" id="hero-download" href={download}>
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 3v9.5M5.75 8.5 10 12.75l4.25-4.25M3.75 16.25h12.5"></path>
+          </svg>
+          {t(locale, 'hero.download')}
+        </a>
+        <a class="hero__github" href={REPO_URL}>
+          {t(locale, 'hero.github')}<span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="hero__trust mono">
+        {
+          trustParts.map((part) => (
+            <span class="hero__trust-part">
+              <Text text={part} />
+            </span>
+          ))
+        }
+      </p>
+      {facts.length > 0 && <p class="hero__release mono">{facts.join(' · ')}</p>}
+      <p class="hero__note">
+        {t(locale, 'hero.notarized')}{' '}
+        <a href="#install">{t(locale, 'hero.notarizedLink')}</a>
+      </p>
+    </div>
+  </div>
+  <div class="hero__desktop">
+    <LiveDesktop locale={locale} id="hero" />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(var(--space-6), 4vw, var(--space-8)) var(--section-pad);
+  }
+
+  .hero__copy {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    row-gap: var(--space-6);
+    align-items: end;
+  }
+
+  .hero__lead {
+    grid-column: 1 / span 7;
+  }
+
+  /* Room for the tallest marks and descenders, so the glyphs never overflow the box */
+  .hero__lead h1 {
+    max-width: 14ch;
+    padding-block: 0.06em;
+  }
+
+  /* Vietnamese runs longer: let it use the whole column, balanced into two lines */
+  :global(:lang(vi)) .hero__lead h1 {
+    max-width: none;
+  }
+
+  .hero__sub {
+    max-width: 46ch;
+    margin-top: var(--space-5);
+    color: var(--ink-2);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  .hero__actions {
+    grid-column: 8 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-bottom: 4px;
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-2);
+  }
+
+  .hero__github {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .hero__github span {
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero__github:hover {
+      color: var(--accent-text);
+    }
+
+    .hero__github:hover span {
+      transform: translateX(3px);
+    }
+  }
+
+  .hero__trust,
+  .hero__release {
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5em;
+    row-gap: 0.25em;
+  }
+
+  .hero__trust-part {
+    white-space: nowrap;
+  }
+
+  .hero__trust-part + .hero__trust-part::before {
+    content: '·';
+    margin-right: 0.5em;
+    color: var(--ink-2);
+  }
+
+  .hero__release {
+    color: var(--ink-2);
+  }
+
+  .hero__note {
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .hero__desktop {
+    margin-top: clamp(var(--space-7), 4.5vw, var(--space-8));
+  }
+
+  @media (max-width: 1099.98px) {
+    .hero__lead {
+      grid-column: 1 / span 12;
+    }
+
+    .hero__actions {
+      grid-column: 1 / span 12;
+    }
+  }
+
+  @media (max-width: 899.98px) {
+    .hero__ctas {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-1);
+      margin-bottom: 0;
+    }
+
+    .hero__download {
+      min-height: 48px;
+    }
+
+    .hero__github {
+      justify-content: center;
+    }
+
+    .hero__desktop {
+      margin-top: var(--space-7);
+    }
+  }
+</style>

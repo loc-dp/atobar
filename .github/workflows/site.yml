@@ -1,0 +1,91 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  # A pull request builds and tests the site but never uploads or deploys it.
+  pull_request:
+    paths:
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Pull request runs get their own group: sharing "pages" could let a queued PR run replace a
+# queued deploy.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: false
+
+jobs:
+  # A release runs from its tag, and the github-pages environment only deploys from the default
+  # branch. So a release just starts this workflow again on the default branch (workflow_dispatch
+  # runs started with GITHUB_TOKEN are the one event type that does create a run).
+  redispatch:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Run Site on the default branch
+        run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+  build:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install
+        run: npm ci
+      # `npm test` first builds the site offline (its pretest script), because the tests read dist
+      # and assert the page as built with no release. The build that ships comes after them, so
+      # the artifact is the real one.
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # release.ts falls back to a page with no release when the API fails; say so instead of
+      # deploying it silently. The footer shows the version only when a release was found.
+      - name: Check the build found a release
+        run: |
+          if ! grep -q 'foot__version' dist/index.html; then
+            echo "::warning::Built without release data: no release exists yet, or the GitHub API call failed. Download points to the Releases page."
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

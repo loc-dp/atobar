@@ -1,0 +1,498 @@
+{
+  "meta": {
+    "title": "AtoBar: trình theo dõi hệ thống trên thanh menu macOS",
+    "description": "Trình theo dõi hệ thống miễn phí, mã nguồn mở cho thanh menu macOS: CPU, GPU, bộ nhớ, ổ đĩa, mạng, cảm biến, nguồn, thời gian và thời tiết, mỗi mục có cửa sổ chi tiết riêng."
+  },
+  "alt": {
+    "menubar-all": "Thanh menu khi bật mọi mô-đun: CPU, GPU, bộ nhớ, ổ đĩa, tốc độ mạng, nhiệt độ, pin, thời tiết và đồng hồ.",
+    "menubar-compact": "Thanh menu gọn với các cột lõi CPU, vòng bộ nhớ, vòng ổ đĩa và nhiệt độ.",
+    "menubar-variants": "Các kiểu thanh menu khác: vòng ổ đĩa, bộ nhớ theo % và GB, nhiệt độ SSD, thời gian pin, số watt, giới hạn sạc, thời tiết.",
+    "menubar-themes": "Cùng số liệu trên thanh menu với sáu màu biểu đồ: cam, xanh dương, xanh lá, tím, hồng và xám.",
+    "popover-cpu": "Cửa sổ chi tiết CPU: biểu đồ mức dùng, tỷ lệ người dùng và hệ thống, tần số từng cụm, cột từng lõi và tải trung bình.",
+    "popover-gpu": "Cửa sổ chi tiết GPU: biểu đồ mức sử dụng, xung nhịp, công suất, tốc độ khung hình và bộ nhớ đồ hoạ đang dùng.",
+    "popover-memory": "Cửa sổ chi tiết bộ nhớ: bộ nhớ đang được dùng thế nào, biểu đồ áp lực bộ nhớ và các tiến trình dùng nhiều nhất.",
+    "popover-disks": "Cửa sổ chi tiết ổ đĩa: biểu đồ đọc và ghi trực tiếp, các ứng dụng đọc ghi nhiều nhất và dung lượng trống từng ổ.",
+    "popover-network": "Cửa sổ chi tiết mạng: biểu đồ tải xuống và tải lên, biểu đồ độ trễ và chi tiết tín hiệu Wi-Fi.",
+    "popover-sensors": "Cửa sổ chi tiết cảm biến: đồng hồ nhiệt độ CPU, nút chuyển chế độ quạt, tốc độ quạt trực tiếp và lịch sử nhiệt độ.",
+    "popover-power": "Cửa sổ chi tiết pin: mức pin, thẻ Sạc với thanh giới hạn, luồng điện, biểu đồ mức pin và tình trạng pin.",
+    "popover-time": "Cửa sổ chi tiết thời gian: lịch, giờ bình minh và hoàng hôn, đồng hồ thế giới và sự kiện sắp tới.",
+    "popover-weather": "Cửa sổ chi tiết thời tiết: thời tiết hiện tại, dự báo theo giờ và dự báo năm ngày tới.",
+    "popover-cpu-processes": "Cửa sổ chi tiết CPU cuộn tới các tiến trình dùng CPU nhiều nhất, mỗi tiến trình có biểu đồ nhỏ riêng.",
+    "popover-network-ports": "Cửa sổ chi tiết mạng cuộn tới trạng thái kết nối, các cổng đang lắng nghe kèm nút dừng và các ứng dụng dùng mạng nhiều nhất.",
+    "popover-sensors-fans": "Cửa sổ chi tiết cảm biến cuộn tới chế độ quạt, tốc độ từng quạt, lịch sử tốc độ quạt và lịch sử nhiệt độ.",
+    "popover-power-devices": "Cửa sổ chi tiết pin cuộn tới biểu đồ mức pin, tình trạng pin, công suất hệ thống và pin phụ kiện Bluetooth.",
+    "history-cpu-1h": "Lịch sử mức dùng CPU trong một giờ qua, chọn bằng nút chuyển khoảng thời gian.",
+    "history-cpu-24h": "Lịch sử mức dùng CPU trong 24 giờ qua, chọn bằng nút chuyển khoảng thời gian.",
+    "history-cpu-7d": "Lịch sử mức dùng CPU trong 7 ngày qua, chọn bằng nút chuyển khoảng thời gian.",
+    "history-cpu-30d": "Lịch sử mức dùng CPU trong 30 ngày qua, chọn bằng nút chuyển khoảng thời gian.",
+    "popover-power-24h": "Cửa sổ chi tiết pin: thẻ Sạc phía trên biểu đồ mức pin 24 giờ, vẽ giới hạn sạc bằng một đường nét đứt.",
+    "hud-grid": "HUD nổi dạng hàng ngang: CPU, GPU, bộ nhớ, nhiệt độ, mạng và công suất, mỗi mục có đường xu hướng nhỏ.",
+    "hud-list": "HUD nổi dạng danh sách gọn: CPU, GPU, bộ nhớ, nhiệt độ, mạng và công suất, kèm đường xu hướng.",
+    "fan-curve-editor": "Trình chỉnh đường cong quạt: biểu đồ tốc độ quạt theo nhiệt độ, có điểm kéo được và thanh trượt cho từng mốc.",
+    "settings-general": "Cài đặt chung: mở khi đăng nhập, tần suất cập nhật, ngôn ngữ, gộp thành một mục trên thanh menu và HUD nổi.",
+    "settings-menubar": "Cài đặt Thanh menu: bản xem trước trực tiếp và danh sách mô-đun để bật, sắp xếp và chọn kiểu hiển thị.",
+    "settings-appearance": "Cài đặt Giao diện: bản xem trước trực tiếp, các màu biểu đồ, độ đậm và cỡ chữ.",
+    "settings-sensors": "Cài đặt Cảm biến & Quạt: nhóm cảm biến, trạng thái trình trợ giúp quạt, tốc độ quạt và nút Trả quạt về tự động.",
+    "settings-battery": "Cài đặt Pin: bật Điều khiển pin, giới hạn sạc, việc xảy ra khi chạm giới hạn, bảo vệ khi nóng và tự động hóa.",
+    "settings-alerts": "Cài đặt Cảnh báo & Quy tắc: gửi thông báo hoặc chạy đường cong quạt khi một số đo vượt ngưỡng đủ lâu.",
+    "settings-about": "Mục Giới thiệu: phiên bản ứng dụng, ghi chú về quyền riêng tư và thông tin máy Mac đang chạy ứng dụng.",
+    "setup-0": "Cửa sổ chào mừng khi mở lần đầu: số liệu trực tiếp trên thanh menu, bấm để xem chi tiết và ghi chú về quyền riêng tư.",
+    "setup-1": "Bước thiết lập chọn mô-đun cho thanh menu, kèm bản xem trước trực tiếp.",
+    "setup-2": "Bước thiết lập vài tuỳ chọn: mở khi đăng nhập, gộp thành một mục trên thanh menu và trạng thái điều khiển quạt.",
+    "setup-3": "Bước thiết lập cuối với dấu tích hoàn tất và vài mẹo: bấm vào số liệu, giữ ⌘ để kéo, mở Cài đặt."
+  },
+  "lang": {
+    "self": "Tiếng Việt"
+  },
+  "nav": {
+    "skip": "Chuyển đến nội dung",
+    "label": "Chính",
+    "home": "Trang chủ AtoBar",
+    "features": "Tính năng",
+    "install": "Cách cài",
+    "faq": "Hỏi đáp",
+    "githubLabel": "AtoBar trên GitHub",
+    "download": "Tải về"
+  },
+  "hero": {
+    "title": "Cả chiếc Mac, ngay trên thanh menu.",
+    "subhead": "Trình theo dõi hệ thống miễn phí, mã nguồn mở cho macOS. Mỗi mục trên thanh menu đều mở ra một cửa sổ chi tiết.",
+    "download": "Tải về cho Mac",
+    "github": "Xem trên GitHub",
+    "trust": "Miễn phí · GPLv3 · macOS 13.5+ · chip Apple",
+    "notarized": "Chưa được Apple chứng thực.",
+    "notarizedLink": "Xem cách mở lần đầu",
+    "released": "Phát hành {date}",
+    "demoLabel": "Số liệu minh hoạ",
+    "demoHint": "Bấm một mục để mở cửa sổ chi tiết",
+    "demoDescription": "Bản minh hoạ tương tác của thanh menu AtoBar với số liệu mô phỏng. Chọn một mục để xem cửa sổ chi tiết mà ứng dụng mở ra.",
+    "themeLabel": "Giao diện bản minh hoạ",
+    "themeLight": "Sáng",
+    "themeDark": "Tối"
+  },
+  "desktop": {
+    "menubarLabel": "Các mục AtoBar trên thanh menu",
+    "menu": {
+      "file": "Tệp",
+      "edit": "Sửa",
+      "view": "Xem",
+      "go": "Đi",
+      "window": "Cửa sổ",
+      "help": "Trợ giúp"
+    },
+    "item": {
+      "cpu": "CPU",
+      "gpu": "GPU",
+      "memory": "Bộ nhớ",
+      "disks": "Ổ đĩa",
+      "network": "Mạng",
+      "sensors": "Cảm biến",
+      "power": "Pin",
+      "weather": "Thời tiết",
+      "time": "Đồng hồ và lịch"
+    }
+  },
+  "tour": {
+    "title": "Một thanh menu, đủ mọi chi tiết.",
+    "intro": "Mỗi mục trên thanh menu mở ra một cửa sổ chi tiết, cho thấy chi tiết phía sau con số. Dưới đây là những gì bạn sẽ thấy.",
+    "railLabel": "Các bước giới thiệu",
+    "stepLabel": "Bước {n}/{total}: {title}",
+    "demo": "Số liệu minh hoạ",
+    "demoNote": "Mọi con số trong các ảnh chụp này đều là số liệu mô phỏng.",
+    "optional": "Tuỳ chọn",
+    "optionalLink": "Cần trình hỗ trợ AtoBar",
+    "optionalLinkPartly": "Một phần cần trình hỗ trợ AtoBar",
+    "optionalHint": "Điều khiển quạt và một số thao tác với pin dùng một trình hỗ trợ nhỏ đi kèm sẵn trong AtoBar. Bật nó bằng một lần bấm trong ứng dụng, không cần Terminal.",
+    "rangeLabel": "Khoảng thời gian",
+    "range": {
+      "1h": "1 giờ qua",
+      "24h": "24 giờ qua",
+      "7d": "7 ngày qua",
+      "30d": "30 ngày qua"
+    },
+    "processes": {
+      "title": "Biết ngay ứng dụng nào đang ngốn máy.",
+      "body": "Các tiến trình nặng nhất, gộp theo ứng dụng, mỗi dòng một biểu đồ trực tiếp. Tìm theo tên, rồi thoát hoặc buộc thoát ngay trong cửa sổ chi tiết.",
+      "fact1": "Gộp theo ứng dụng",
+      "fact2": "Tìm theo tên",
+      "fact3": "Thoát hoặc buộc thoát",
+      "chip": "Gộp theo ứng dụng"
+    },
+    "ports": {
+      "title": "Cổng nào đang lắng nghe, và của ai.",
+      "body": "Cổng đang lắng nghe cho biết dự án hoặc container đứng sau, nếu có. Dừng máy chủ dev bị bỏ quên ngay trong cửa sổ chi tiết.",
+      "fact1": "Dự án hoặc container đứng sau",
+      "fact2": "Docker Desktop, OrbStack, Colima",
+      "fact3": "Dừng tiến trình giữ cổng",
+      "chip": "Dự án đứng sau cổng"
+    },
+    "history": {
+      "title": "Lịch sử lưu đến 30 ngày.",
+      "body": "Lịch sử được lưu ngay trên máy Mac của bạn. Xem từ một phút qua đến 30 ngày qua, hoặc xuất ra tệp CSV.",
+      "fact1": "Từ 1 phút đến 30 ngày",
+      "fact2": "Chỉ lưu trên máy bạn",
+      "fact3": "Xuất CSV",
+      "chip": "Chọn khoảng thời gian"
+    },
+    "sensors": {
+      "title": "Nhiệt độ, quạt và đường cong của riêng bạn.",
+      "body": "Xem nhiệt độ và tốc độ quạt mà không cần cài thêm gì. Bật trình hỗ trợ đi kèm sẵn bằng một lần bấm để chọn chế độ có sẵn, chỉnh tốc độ bằng tay hoặc vẽ đường cong quạt.",
+      "fact1": "Xem không cần trình hỗ trợ",
+      "fact2": "Chế độ có sẵn, chỉnh tay, đường cong",
+      "fact3": "Quạt về tự động khi thoát",
+      "chip": "Chế độ quạt"
+    },
+    "power": {
+      "title": "Tình trạng pin, công suất và phụ kiện.",
+      "body": "Mức pin, thời gian pin còn lại và tình trạng pin, cùng số watt máy đang dùng ngay lúc này. Phụ kiện Bluetooth cũng hiện mức pin.",
+      "fact1": "Dung lượng và số chu kỳ",
+      "fact2": "Luồng điện theo watt, trực tiếp",
+      "fact3": "Pin phụ kiện Bluetooth",
+      "chip": "Pin thiết bị Bluetooth"
+    },
+    "battery": {
+      "title": "Giới hạn sạc, nếu bạn muốn.",
+      "body": "Là tuỳ chọn, và tắt cho đến khi bạn bật trong Cài đặt › Pin. Giữ pin ở mức giới hạn macOS cho phép, để pin giảm bớt trước khi sạc lại với Dao động, hoặc chạy bằng bộ sạc. Sạc đầy, xả pin, hiệu chuẩn, bảo vệ khi nóng, đèn MagSafe, lịch và liên kết `atobar://` cũng có sẵn.",
+      "fact1": "Tắt cho đến khi bạn bật",
+      "fact2": "Giới hạn, Dao động, Chạy bằng bộ sạc",
+      "fact3": "Xả pin và hiệu chuẩn cần trình hỗ trợ",
+      "chip": "Giới hạn do macOS cho phép"
+    },
+    "time": {
+      "title": "Lịch, đồng hồ thế giới và thời tiết.",
+      "body": "Sau đồng hồ là lịch, sự kiện sắp tới, giờ bình minh, hoàng hôn và đồng hồ thế giới. Dự báo thời tiết nằm ngay mục bên cạnh.",
+      "fact1": "Sự kiện sắp tới",
+      "fact2": "Đồng hồ thế giới",
+      "fact3": "Dự báo từ Open-Meteo",
+      "chip": "Xem nhanh cả tháng"
+    },
+    "hud": {
+      "title": "HUD nổi, luôn trong tầm mắt.",
+      "body": "Giữ các chỉ số bạn chọn trong một bảng nhỏ nằm trên mọi cửa sổ. Tiện khi chơi game, biên dịch mã hay render.",
+      "fact1": "Luôn nằm trên cùng",
+      "fact2": "Dạng hàng ngang hoặc danh sách",
+      "fact3": "Tự chọn chỉ số",
+      "chip": "Nằm trên mọi cửa sổ"
+    },
+    "rules": {
+      "title": "Quy tắc tự lo thay bạn.",
+      "body": "Hiện thông báo, mở menu mô-đun hoặc chạy đường cong quạt (cần trình hỗ trợ đi kèm) khi điều kiện đúng, chẳng hạn CPU cao kéo dài.",
+      "fact1": "CPU, nhiệt độ, pin, dung lượng trống",
+      "fact2": "Mạng thay đổi và phím tắt",
+      "fact3": "Đường cong quạt cần trình hỗ trợ",
+      "chip": "Thì chạy đường cong quạt"
+    }
+  },
+  "customize": {
+    "title": "Tuỳ biến theo ý bạn.",
+    "intro": "Chọn mô-đun nào hiện, mỗi mục trông ra sao và màu biểu đồ. Cài đặt cho xem trước trực tiếp khi bạn chỉnh.",
+    "demo": "Số liệu minh hoạ",
+    "styleLabel": "Kiểu thanh menu",
+    "style": {
+      "all": "Tất cả mục",
+      "compact": "Gộp một mục",
+      "variants": "Kiểu hiển thị khác"
+    },
+    "styleNote": {
+      "all": "Mỗi mô-đun là một mục riêng, với cửa sổ chi tiết riêng.",
+      "compact": "Các mô-đun bạn chọn, gộp vào một mục trên thanh menu.",
+      "variants": "Ổ đĩa theo phần trăm, bộ nhớ theo GB, nhiệt độ SSD, thời gian pin còn lại và thời tiết."
+    },
+    "colourLabel": "Màu biểu đồ",
+    "colour": {
+      "ato": "Ato",
+      "blue": "Xanh dương",
+      "green": "Xanh lá",
+      "purple": "Tím",
+      "pink": "Hồng",
+      "mono": "Đơn sắc"
+    },
+    "colourDefault": "{name}, mặc định",
+    "colourNote": "Sáu trong 13 màu có sẵn. Bạn cũng có thể chọn màu bất kỳ.",
+    "previewLabel": "Mục gộp với màu đã chọn",
+    "paneLabel": "Mục cài đặt",
+    "pane": {
+      "menubar": "Thanh menu",
+      "appearance": "Giao diện"
+    },
+    "paneHint": "Bấm Thanh menu hoặc Giao diện ở thanh bên của cửa sổ.",
+    "settingsNote": "Bật, sắp xếp và chọn kiểu cho mô-đun trong Thanh menu. Gộp thành một mục nằm trong Cài đặt chung; màu, độ đậm và cỡ chữ nằm trong Giao diện."
+  },
+  "privacy": {
+    "title": "Riêng tư ngay từ thiết kế.",
+    "intro": "Mọi máy chủ AtoBar kết nối tới, vào lúc nào và gửi những gì.",
+    "s1": {
+      "title": "Dữ liệu ở lại trên máy Mac.",
+      "body": "Cài đặt và lịch sử được lưu ngay trên máy. Lịch sử và phần lớn cài đặt nằm trong thư mục này:"
+    },
+    "s2": {
+      "title": "Không tài khoản, không phân tích, không telemetry.",
+      "body": "Không cần đăng ký, và không có gì báo về cách bạn dùng ứng dụng."
+    },
+    "s3": {
+      "title": "Mã nguồn mở để bạn tự kiểm chứng.",
+      "body": "Từng dòng mã đều nằm trên GitHub theo giấy phép GNU GPLv3. Hãy đọc xem AtoBar làm gì, thay vì chỉ tin lời chúng tôi."
+    },
+    "tableTitle": "Những nơi AtoBar kết nối tới",
+    "hostsCount": "{n} máy chủ",
+    "colHost": "Máy chủ",
+    "colWhen": "Khi nào",
+    "colSent": "Gửi gì",
+    "hosts": {
+      "forecast": {
+        "when": "Khi bật mô-đun Thời tiết",
+        "sent": "Toạ độ vị trí của bạn hoặc thành phố bạn chọn"
+      },
+      "geocoding": {
+        "when": "Khi bạn tìm một thành phố",
+        "sent": "Nội dung bạn gõ"
+      },
+      "appleGeocoding": {
+        "label": "Tên địa điểm, qua",
+        "when": "Khi Thời tiết dùng vị trí hiện tại của bạn",
+        "sent": "Toạ độ của bạn, để lấy tên địa điểm"
+      },
+      "ipify": {
+        "when": "Chỉ khi bạn bật “IP công khai” (mặc định tắt)",
+        "sent": "Một yêu cầu đơn giản; phản hồi là IP công khai của bạn"
+      },
+      "github": {
+        "when": "Khi bạn kiểm tra cập nhật, hoặc bật kiểm tra hằng tuần",
+        "sent": "Một yêu cầu lấy bản phát hành AtoBar mới nhất"
+      },
+      "ping": {
+        "label": "Máy chủ ping, mặc định",
+        "when": "Khi mô-đun Mạng đo độ trễ",
+        "sent": "Gói ping ICMP; có thể đổi máy chủ trong Cài đặt"
+      }
+    },
+    "docker": "Thông tin container lấy từ Docker socket cục bộ và không rời khỏi máy Mac của bạn.",
+    "security": "Đọc SECURITY.md",
+    "readme": "Danh sách này trong README"
+  },
+  "compare": {
+    "title": "So sánh nhanh.",
+    "intro": "AtoBar đặt cạnh những công cụ người dùng Mac đã quen: Trình theo dõi hoạt động (Activity Monitor), Stats và iStat Menus. Thông tin về các ứng dụng kia lấy từ chính trang của họ.",
+    "caption": "Tính năng của AtoBar, Activity Monitor (Trình theo dõi hoạt động), Stats và iStat Menus",
+    "feature": "Tính năng",
+    "row": {
+      "price": {
+        "label": "Giá",
+        "sub": "Chi phí sử dụng"
+      },
+      "menuBar": {
+        "label": "Trên thanh menu",
+        "sub": "Liếc là thấy số liệu"
+      },
+      "sensors": {
+        "label": "Nhiệt độ và quạt",
+        "sub": "Đọc từ cảm biến phần cứng"
+      },
+      "fanControl": {
+        "label": "Điều khiển quạt",
+        "sub": "Tự đặt tốc độ quạt"
+      },
+      "timeWeather": {
+        "label": "Đồng hồ, lịch và thời tiết",
+        "sub": "Mở từ thanh menu"
+      },
+      "macos": {
+        "label": "Chạy trên",
+        "sub": "Phiên bản macOS thấp nhất"
+      }
+    },
+    "mark": {
+      "yes": "Có",
+      "no": "Không"
+    },
+    "cell": {
+      "freeGpl": "Miễn phí, GPLv3",
+      "freeMit": "Miễn phí, MIT",
+      "builtIn": "Tích hợp sẵn trong macOS",
+      "paidTrial": "Trả phí, dùng thử 14 ngày",
+      "withHelper": "Tuỳ chọn, bật 1 lần bấm",
+      "legacy": "Bản cũ, không còn bảo trì",
+      "clockCalendar": "Đồng hồ và lịch",
+      "weatherSixMonths": "Có, kèm 6 tháng thời tiết",
+      "macos135": "macOS 13.5+",
+      "macos12": "macOS 12+",
+      "included": "Có sẵn trên máy Mac",
+      "noDockWindow": "Không, chỉ biểu tượng Dock hoặc cửa sổ CPU"
+    },
+    "asOf": "Đã kiểm tra ngày",
+    "sources": "Nguồn",
+    "src": {
+      "amGuide": "Hướng dẫn sử dụng Trình theo dõi hoạt động",
+      "amCpu": "Xem hoạt động CPU",
+      "macHelp": "Hướng dẫn sử dụng máy Mac: các ứng dụng có sẵn",
+      "statsSite": "mac-stats.com",
+      "statsRepo": "exelban/stats trên GitHub",
+      "istat": "bjango.com: iStat Menus"
+    }
+  },
+  "install": {
+    "title": "Cài AtoBar trong ba bước.",
+    "intro": "Tải về, kiểm tra, kéo thả. Sau đó cho phép AtoBar một lần, vì ứng dụng chưa được Apple chứng thực.",
+    "step1": {
+      "title": "Tải về",
+      "body": "Tải AtoBar.dmg và SHA256SUMS.txt từ trang Releases trên GitHub. Chỉ tải AtoBar từ trang này.",
+      "download": "Tải AtoBar.dmg",
+      "releases": "Mở trang Releases"
+    },
+    "step2": {
+      "title": "Kiểm tra bản tải về",
+      "body": "Trong thư mục chứa cả hai tệp, chạy lệnh này trong Terminal. Kết quả phải là AtoBar.dmg: OK.",
+      "expected": "SHA-256 cần khớp cho v{version}",
+      "window": "Downloads — zsh"
+    },
+    "step3": {
+      "title": "Kéo vào Applications",
+      "body": "Mở tệp DMG rồi kéo AtoBar vào thư mục Applications (Ứng dụng).",
+      "illustration": "Hình minh hoạ: biểu tượng AtoBar, mũi tên và thư mục Applications.",
+      "folder": "Applications"
+    },
+    "intel": "Máy Mac dùng chip Intel? Bản tải về dành cho chip Apple, và Intel chưa được kiểm thử.",
+    "intelLink": "Tự dựng từ mã nguồn"
+  },
+  "firstLaunch": {
+    "title": "Lần mở đầu tiên",
+    "intro": "macOS cảnh báo rằng không thể xác minh AtoBar. Điều này là bình thường, và bạn chỉ cần cho phép một lần.",
+    "tabsLabel": "Phiên bản macOS của bạn",
+    "tab15": "macOS 15 trở lên",
+    "tab14": "macOS 14 trở xuống",
+    "s15": {
+      "1": "Mở AtoBar, rồi bấm Xong (hoặc OK) trên cảnh báo.",
+      "2": "Mở Cài đặt hệ thống › Quyền riêng tư & Bảo mật, rồi cuộn xuống phần Bảo mật.",
+      "3": "Bấm Vẫn mở cạnh thông báo về AtoBar.",
+      "4": "Xác nhận bằng mật khẩu hoặc Touch ID."
+    },
+    "s14": {
+      "1": "Trong thư mục Ứng dụng, bấm chuột phải vào AtoBar rồi chọn Mở.",
+      "2": "Hoặc làm theo các bước trong Cài đặt hệ thống, cách này cũng dùng được.",
+      "note": "Từ macOS 15, cách bấm chuột phải không còn tác dụng."
+    },
+    "pane": {
+      "title": "Quyền riêng tư & Bảo mật",
+      "section": "Bảo mật",
+      "blocked": "“AtoBar” đã bị chặn để bảo vệ máy Mac của bạn.",
+      "openAnyway": "Vẫn mở",
+      "alt": "Hình minh hoạ, không phải ảnh chụp: phần Bảo mật trong Quyền riêng tư & Bảo mật, với nút Vẫn mở cạnh thông báo về AtoBar."
+    },
+    "optional": "Tuỳ chọn",
+    "xattrTitle": "Thích dùng Terminal hơn?",
+    "xattrBody": "Lệnh này chỉ gỡ cờ cách ly (quarantine) khỏi AtoBar. Chỉ chạy sau khi checksum đã khớp, vì lệnh bỏ qua bước kiểm tra tải về của macOS cho ứng dụng này.",
+    "menu": {
+      "open": "Mở",
+      "getInfo": "Lấy thông tin",
+      "trash": "Chuyển vào Thùng rác",
+      "alt": "Hình minh hoạ, không phải ảnh chụp: menu chuột phải của AtoBar trong thư mục Ứng dụng, mục Mở đang được chọn."
+    },
+    "panel15": "Các bước cho macOS 15 trở lên",
+    "panel14": "Các bước cho macOS 14 trở xuống"
+  },
+  "copy": {
+    "copied": "Đã sao chép",
+    "checksum": "Sao chép lệnh kiểm tra checksum",
+    "xattr": "Sao chép lệnh xattr",
+    "helper": "Sao chép lệnh gỡ trình hỗ trợ AtoBar",
+    "folder": "Sao chép đường dẫn thư mục",
+    "defaults": "Sao chép lệnh defaults"
+  },
+  "openSource": {
+    "title": "Đọc từng dòng mã.",
+    "body": "AtoBar miễn phí, theo giấy phép GPLv3. Toàn bộ mã nguồn nằm trên GitHub: đọc, tự dựng hoặc gửi bản sửa lỗi.",
+    "github": "Xem trên GitHub",
+    "support": "Ủng hộ AtoBar",
+    "vietqr": "Ủng hộ qua VietQR",
+    "download": "Tải về cho Mac",
+    "demo": "Số liệu minh hoạ",
+    "factsLabel": "Thông tin dự án",
+    "fact": {
+      "version": "Phiên bản mới nhất",
+      "date": "Ngày phát hành",
+      "downloads": "Lượt tải",
+      "languages": "Ngôn ngữ",
+      "license": "Giấy phép"
+    }
+  },
+  "faq": {
+    "title": "Giải đáp thắc mắc.",
+    "intro": "Câu trả lời ngắn ở đây. Bản đầy đủ nằm trong README.",
+    "issue": "Vẫn vướng? Mở một issue",
+    "q1": {
+      "q": "Vì sao macOS cảnh báo khi tôi mở AtoBar?",
+      "a": "AtoBar được ký ad-hoc và chưa được Apple chứng thực, nên macOS không xác minh được ai làm ra ứng dụng. Bạn chỉ cần cho phép một lần trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật, như phần Lần mở đầu tiên ở trên."
+    },
+    "q2": {
+      "q": "Vì sao AtoBar chưa được chứng thực?",
+      "a": "Chứng thực cần một tài khoản Apple Developer trả phí, và dự án miễn phí này không có. Vì vậy các bản dựng được ký ad-hoc."
+    },
+    "q3": {
+      "q": "Mở AtoBar có an toàn không?",
+      "a": "Bạn không cần tin lời chúng tôi. Mã nguồn công khai, và mỗi bản phát hành đều kèm SHA256SUMS.txt. Nếu tệp DMG không khớp, đừng mở. Chỉ tải AtoBar từ trang Releases trên GitHub."
+    },
+    "q4": {
+      "q": "AtoBar hỗ trợ máy Mac và macOS nào?",
+      "a": "macOS 13.5 trở lên. Bản tải về được dựng cho chip Apple. Trên máy Mac dùng chip Intel, bạn có thể tự dựng AtoBar từ mã nguồn, nhưng Intel chưa được kiểm thử."
+    },
+    "q5": {
+      "q": "AtoBar có làm máy Mac chậm đi không?",
+      "a": "Trên một máy Mac thử nghiệm ({machine}, macOS {macos}), AtoBar dùng trung bình {idle}% CPU khi không mở cửa sổ chi tiết nào và {open}% khi mở cửa sổ chi tiết CPU, cùng khoảng {memory} MB bộ nhớ (đo ngày {date}). Máy của bạn sẽ khác. Chọn khoảng cập nhật dài hơn trong Cài đặt chung sẽ tốn ít năng lượng hơn một chút.",
+      "aIdle": "Trên một máy Mac thử nghiệm ({machine}, macOS {macos}), AtoBar dùng trung bình {idle}% CPU khi không mở cửa sổ chi tiết nào, cùng khoảng {memory} MB bộ nhớ (đo ngày {date}). Máy của bạn sẽ khác. Chọn khoảng cập nhật dài hơn trong Cài đặt chung sẽ tốn ít năng lượng hơn một chút.",
+      "aNoData": "AtoBar là ứng dụng gốc, mặc định cập nhật mỗi giây một lần. Chọn khoảng cập nhật dài hơn trong Cài đặt chung sẽ tốn ít năng lượng hơn một chút."
+    },
+    "q6": {
+      "q": "Dữ liệu nào rời khỏi máy Mac của tôi?",
+      "a": "AtoBar chỉ kết nối tới {n} máy chủ liệt kê ở phần Riêng tư ngay từ thiết kế, và chỉ cho đúng các tính năng ghi ở đó. Không tài khoản, không phân tích, không telemetry. Cài đặt và lịch sử ở lại trên máy Mac của bạn."
+    },
+    "q7": {
+      "q": "Điều khiển quạt có an toàn không, gỡ thế nào?",
+      "a": "Điều khiển quạt là tuỳ chọn và chỉ hoạt động khi bạn bật trình hỗ trợ nhỏ đi kèm sẵn trong AtoBar (một lần bấm trong Cài đặt › Cảm biến & Quạt, cửa sổ Cảm biến hoặc màn hình thiết lập — macOS hỏi mật khẩu một lần, không cần Terminal). Với quạt, trình hỗ trợ chỉ nhận ba lệnh (`status`, `set` và `auto`) và luôn giữ tốc độ trong giới hạn thấp nhất và cao nhất của từng quạt. `SECURITY.md` trên GitHub liệt kê mọi lệnh mà nó nhận. AtoBar trả quạt về tự động khi thoát. Ép quạt quá chậm có thể làm máy Mac nóng, nên bạn tự chịu rủi ro khi dùng. Để gỡ, bấm Gỡ trình hỗ trợ… trong Cài đặt › Cảm biến & Quạt — hoặc nếu bạn dựng từ mã nguồn, chạy lệnh này trong Terminal:",
+      "link": "Điều khiển quạt trong README"
+    },
+    "q8": {
+      "q": "Cập nhật thế nào?",
+      "a": "Trong Cài đặt › Giới thiệu, bạn có thể tự kiểm tra bản mới trên GitHub, hoặc bật Kiểm tra cập nhật hằng tuần. AtoBar chỉ báo có phiên bản mới và dẫn tới trang phát hành. Ứng dụng không bao giờ tự tải hay tự cài gì."
+    },
+    "q9": {
+      "q": "Gỡ AtoBar thế nào?",
+      "a": "Sau đó thoát AtoBar và xoá ứng dụng khỏi thư mục Ứng dụng. Để xoá lịch sử và phần lớn cài đặt, hãy xoá thư mục này:",
+      "folderNote": "Dán đường dẫn này vào Finder › Đi › Đi tới thư mục (⇧⌘G). Đường dẫn có dấu cách nên Terminal sẽ không nhận khi gõ nguyên như vậy.",
+      "defaults": "Sau đó xoá phần tuỳ chọn còn lại (ngôn ngữ, vị trí trên thanh menu và khoảng thời gian biểu đồ) bằng Terminal:",
+      "helper": "Nếu bạn dùng điều khiển pin, trước tiên hãy tắt Điều khiển pin trong Cài đặt › Pin để giới hạn sạc ban đầu được đặt lại. Sau đó, nếu bạn đã cài trình hỗ trợ AtoBar, hãy bấm Gỡ trình hỗ trợ… trong Cài đặt › Cảm biến & Quạt."
+    },
+    "q10": {
+      "q": "Tôi có thể giúp dịch không?",
+      "a": "Rất hoan nghênh. Hiện AtoBar có tiếng Anh và tiếng Việt. Mỗi ngôn ngữ nằm trong một tệp Localizable.strings, với câu tiếng Anh làm khoá. Hãy mở issue hoặc pull request trên GitHub.",
+      "link": "Ngôn ngữ trong README"
+    },
+    "q11": {
+      "q": "AtoBar có giới hạn sạc được không?",
+      "a": "Được. Điều khiển pin là tuỳ chọn và tắt cho đến khi bạn bật trong Cài đặt › Pin. Trên đa số máy Mac, AtoBar dùng giới hạn sạc mà macOS đã có sẵn: bạn chọn một mức (thường từ 80 đến 100%), đặt mức này không cần trình hỗ trợ, và macOS vẫn giữ nó sau khi bạn thoát AtoBar. Chạy bằng bộ sạc giữ pin ở mức hiện tại, hoặc mức kế tiếp macOS cho phép, nên máy đặt ở bàn làm việc dùng điện từ bộ sạc chứ không dùng pin; chế độ này thay cho giới hạn và Dao động khi bật, và chỉ có ích khi máy đang cắm sạc và tiêu thụ ít hơn công suất của bộ sạc. Xả pin, hiệu chuẩn và đèn MagSafe cần trình hỗ trợ AtoBar. Hiệu chuẩn mất khoảng 8 giờ và tốn ít nhất một chu kỳ pin, còn xả pin khi đang cắm sạc làm pin ấm lên. Máy Mac không có giới hạn đó có thể được dùng điều khiển trực tiếp.",
+      "links": "Ngoài ra còn có lịch và liên kết điều khiển `atobar://`, và Phím tắt chạy được các liên kết bằng hành động Open URLs. Liên kết điều khiển tắt theo mặc định, vì trang web nào cũng mở được một liên kết. Khi bật, trang web có thể đổi giới hạn, Dao động hay đèn mà không hỏi bạn. Nó không bao giờ bật được điều khiển pin, và liên kết xả pin hay hiệu chuẩn luôn hỏi trước.",
+      "link": "Điều khiển pin trong README"
+    }
+  },
+  "footer": {
+    "tagline": "Trình theo dõi hệ thống trên thanh menu, viết riêng cho macOS.",
+    "product": "Sản phẩm",
+    "source": "Mã nguồn",
+    "ecosystem": "Ato Lab",
+    "atodeck": "AtoDeck",
+    "language": "Ngôn ngữ",
+    "repo": "Kho mã",
+    "releases": "Bản phát hành",
+    "issues": "Báo lỗi",
+    "license": "Giấy phép",
+    "security": "Bảo mật",
+    "support": "Ủng hộ AtoBar",
+    "vietqr": "Ủng hộ qua VietQR",
+    "notAffiliated": "Không liên kết với Apple. iStat Menus, Stats và các tên sản phẩm khác là nhãn hiệu của chủ sở hữu tương ứng.",
+    "copyright": "© 2026 Ato Lab · GPLv3"
+  },
+  "langSuggest": {
+    "text": "Trang này có bản tiếng Việt.",
+    "link": "Xem bằng tiếng Việt",
+    "close": "Đóng"
+  }
+}

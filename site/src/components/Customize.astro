@@ -1,0 +1,771 @@
+---
+/**
+ * Section 4, "Make it yours". Built like the app's own Appearance pane: native radios drive the
+ * stage with :has(), so the switcher works with JS off. Where :has() is missing, every strip and
+ * every colour row shows at once as a captioned stack and the controls step aside.
+ * The strips are demo renders (simulated numbers), so the stage carries the "Demo readings" label.
+ *
+ * Every screenshot is drawn at its 1x size (at 1280px and wider): the menu bar strip sits in a
+ * full-width translucent menu bar, and one Settings window (820px) shows one pane at a time. Its
+ * sidebar's Menu Bar and Appearance rows are radios laid over the screenshot, so the window
+ * switches panes the way the app does.
+ */
+import { t, type Locale } from '../i18n';
+import Shot from './Shot.astro';
+import './desktop/desktop.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const styles = [
+  { id: 'all', shot: 'menubar-all', width: 588 },
+  { id: 'compact', shot: 'menubar-compact', width: 269 },
+  // The render's 1x width (it holds twelve readings now, so it is wider than it was)
+  { id: 'variants', shot: 'menubar-variants', width: 734 },
+] as const;
+
+// The window's panes, with the top of their sidebar rows in the screenshot (1x px of the 820px
+// window; same rows in en and vi)
+const panes = [
+  { id: 'menubar', shot: 'settings-menubar', top: 84 },
+  { id: 'appearance', shot: 'settings-appearance', top: 116 },
+] as const;
+const DEFAULT_PANE = 'appearance';
+const paneName = `cz-pane-${locale}`;
+
+// Row order of the menubar-themes render (Sources/AtoBarPreview/Surfaces.swift)
+const colours = ['ato', 'blue', 'green', 'purple', 'pink', 'mono'] as const;
+const styleName = `cz-style-${locale}`;
+const colourName = `cz-colour-${locale}`;
+---
+
+<section class="cz" id="customize" aria-labelledby="cz-title">
+  <div class="container cz__head">
+    <h2 id="cz-title">{t(locale, 'customize.title')}</h2>
+    <p class="cz__intro">{t(locale, 'customize.intro')}</p>
+  </div>
+
+  <div class="container cz__grid">
+    <figure class="cz-stage">
+      <div class="cz-screen">
+        <span class="ld-cross ld-cross--tl" aria-hidden="true"></span>
+        <span class="ld-cross ld-cross--tr" aria-hidden="true"></span>
+        <span class="ld-cross ld-cross--bl" aria-hidden="true"></span>
+        <span class="ld-cross ld-cross--br" aria-hidden="true"></span>
+
+        <div class="cz-bar mac-bar" role="group" aria-label={t(locale, 'customize.styleLabel')} data-cz-bar>
+          {
+            styles.map((style) => (
+              <div class="cz-strip" data-style={style.id} style={`--w: ${style.width}`}>
+                <span class="cz-strip__label">{t(locale, `customize.style.${style.id}`)}</span>
+                <Shot name={style.shot} locale={locale} class="cz-strip__shot" />
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="cz-window">
+          {
+            panes.map((pane) => (
+              <Shot name={pane.shot} locale={locale} class={`cz-pane cz-pane--${pane.id}`} />
+            ))
+          }
+          <div class="cz-tabs" aria-hidden="true">
+            {
+              panes.map((pane) => (
+                <label class="cz-tab" for={`${paneName}-${pane.id}`} data-pane={pane.id} style={`--top: ${pane.top}`} />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <figcaption class="cz-stage__caption">
+        <span class="cz-demo"><span class="cz-demo__dot" aria-hidden="true"></span>{t(locale, 'customize.demo')}</span>
+        <fieldset class="cz-panes">
+          <legend class="visually-hidden">{t(locale, 'customize.paneLabel')}</legend>
+          <div class="cz-seg">
+            {
+              panes.map((pane) => (
+                <label class="cz-seg__option">
+                  <input
+                    type="radio"
+                    id={`${paneName}-${pane.id}`}
+                    name={paneName}
+                    value={pane.id}
+                    data-cz-pane={pane.id}
+                    checked={pane.id === DEFAULT_PANE}
+                  />
+                  <span>{t(locale, `customize.pane.${pane.id}`)}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <span class="cz-hint">{t(locale, 'customize.paneHint')}</span>
+        <span>{t(locale, 'customize.settingsNote')}</span>
+      </figcaption>
+    </figure>
+
+    <div class="cz-rail">
+      <fieldset class="cz-group">
+        <legend class="cz-group__title">{t(locale, 'customize.styleLabel')}</legend>
+        <div class="cz-seg">
+          {
+            styles.map((style, i) => (
+              <label class="cz-seg__option">
+                <input type="radio" name={styleName} value={style.id} data-cz-style={style.id} checked={i === 0} />
+                <span>{t(locale, `customize.style.${style.id}`)}</span>
+              </label>
+            ))
+          }
+        </div>
+        <div class="cz-notes">
+          {
+            styles.map((style) => (
+              <p class="cz-note" data-note={style.id}>
+                {t(locale, `customize.styleNote.${style.id}`)}
+              </p>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="cz-group cz-group--colour">
+        <legend class="cz-group__title">{t(locale, 'customize.colourLabel')}</legend>
+        <p class="cz-picked" aria-hidden="true">
+          {
+            colours.map((c) => (
+              <span data-picked={c}>
+                {c === 'ato'
+                  ? t(locale, 'customize.colourDefault', { name: t(locale, 'customize.colour.ato') })
+                  : t(locale, `customize.colour.${c}`)}
+              </span>
+            ))
+          }
+        </p>
+        <div class="cz-preview">
+          <div class="cz-preview__crop mac-bar">
+            <Shot
+              name="menubar-themes"
+              locale={locale}
+              class="cz-preview__shot"
+              alt={`${t(locale, 'customize.previewLabel')}. ${t(locale, 'alt.menubar-themes')}`}
+            />
+          </div>
+        </div>
+        <div class="cz-swatches">
+          {
+            colours.map((c, i) => (
+              <label class="cz-swatch" style={`--swatch: var(--preset-${c})`}>
+                <input type="radio" name={colourName} value={c} data-cz-colour={c} checked={i === 0} />
+                <span class="cz-swatch__dot" aria-hidden="true" />
+                <span class="cz-swatch__name">{t(locale, `customize.colour.${c}`)}</span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="cz-note cz-note--static">{t(locale, 'customize.colourNote')}</p>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The strip only scrolls on phones; make it a tab stop there (so keyboards can scroll it), not on desktop.
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-cz-bar]')) {
+    const sync = () => {
+      if (bar.scrollWidth > bar.clientWidth + 1) bar.tabIndex = 0;
+      else bar.removeAttribute('tabindex');
+    };
+    new ResizeObserver(sync).observe(bar);
+    sync();
+  }
+</script>
+
+<style>
+  .cz {
+    padding-block: var(--section-pad);
+  }
+
+  .cz__head {
+    margin-bottom: clamp(var(--space-7), 5vw, var(--space-8));
+  }
+
+  .cz__head h2 {
+    padding-block: 0.04em;
+  }
+
+  .cz__intro {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  /* The stage takes the full width, so the Settings window fits at its 1x size; the two control
+     groups sit side by side under it */
+  .cz__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  /* ---- Stage: a slice of the hero wallpaper ------------------------------------------------- */
+
+  .cz-stage {
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* Grid, not transforms: the window lands on whole pixels, so the 1x screenshot stays sharp */
+  .cz-screen {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 24px minmax(0, 1fr);
+    height: clamp(480px, 44vw, 600px);
+    overflow: hidden;
+    border-radius: var(--radius-popover);
+    background-color: var(--wallpaper-base);
+    background-image: var(--ld-wallpaper);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .cz-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: var(--ld-grain);
+    pointer-events: none;
+  }
+
+  /* A real menu bar across the top; the strip sits at its right end, where menu extras live */
+  .cz-bar {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+    height: 24px;
+    padding-right: 4px;
+  }
+
+  .cz-strip {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: end;
+    gap: var(--space-2);
+    max-width: 100%;
+    transition: opacity var(--dur-swap) var(--ease-out);
+  }
+
+  .cz-strip__label {
+    display: none;
+  }
+
+  .cz-strip :global(.cz-strip__shot) {
+    display: block;
+    width: calc(var(--w) * 1px);
+    max-width: 100%;
+  }
+
+  .cz-strip :global(img) {
+    width: 100%;
+  }
+
+  /* One Settings window at 1x, 40px under the menu bar; the screen's bottom edge cuts it */
+  .cz-window {
+    position: relative;
+    justify-self: center;
+    align-self: start;
+    width: min(820px, 100% - 2 * var(--space-5));
+    margin-top: 40px;
+  }
+
+  .cz-window :global(.cz-pane) {
+    display: block;
+  }
+
+  /* The capture has rounded, transparent corners (radius 34.3 of 1640 px wide, 1224 high). The
+     shadow is a box-shadow on a box with that same radius: a `filter: drop-shadow()` over a
+     picture this big leaves a patch of the page unpainted in WebKit. */
+  .cz-window :global(.cz-pane img) {
+    display: block;
+    width: 100%;
+    border-radius: 2.09% / 2.8%;
+    box-shadow:
+      0 16px 60px rgba(0, 0, 0, 0.42),
+      0 0 0.5px rgba(0, 0, 0, 0.5);
+  }
+
+  /* The sidebar rows: hit areas over the screenshot's own Menu Bar and Appearance rows, labels for
+     the pane radios in the caption. They are placed in the window's 1x pixels (820 wide) and scale
+     with it, so they stay on their rows however wide the window is. Only for a mouse or trackpad:
+     the rows are 32px apart, too close for a finger, so touch screens get the segmented control.
+     The row highlight is the screenshot's; these add the pointer, a hover wash and the focus ring. */
+  .cz-window {
+    container-type: inline-size;
+  }
+
+  .cz-tabs {
+    display: none;
+  }
+
+  .cz-tab {
+    --px: calc(100cqw / 820);
+    position: absolute;
+    top: calc(var(--top) * var(--px));
+    left: calc(10 * var(--px));
+    width: calc(180 * var(--px));
+    height: calc(32 * var(--px));
+    border-radius: calc(7 * var(--px));
+    cursor: pointer;
+  }
+
+  .cz:has([data-cz-pane='menubar']:focus-visible) .cz-tab[data-pane='menubar'],
+  .cz:has([data-cz-pane='appearance']:focus-visible) .cz-tab[data-pane='appearance'] {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .cz:has([data-cz-pane='menubar']:not(:checked)) .cz-tab[data-pane='menubar']:hover,
+  .cz:has([data-cz-pane='appearance']:not(:checked)) .cz-tab[data-pane='appearance']:hover {
+    background: rgba(127, 127, 127, 0.12);
+  }
+
+  /* The pane switch for touch screens and narrow windows; with a mouse on a wide screen the
+     sidebar does the switching and this stays only for the keyboard and screen readers */
+  .cz-panes {
+    order: -1; /* right under the window it switches, on a line of its own */
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cz-panes .cz-seg {
+    max-width: 22rem;
+  }
+
+  .cz-hint {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+    .cz-tabs {
+      display: block;
+    }
+
+    .cz-hint {
+      display: inline;
+    }
+
+    .cz-panes {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .cz-stage__caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.45;
+  }
+
+  .cz-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .cz-demo__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ---- Rail: the app's Appearance pane controls --------------------------------------------- */
+
+  .cz-rail {
+    display: grid;
+    align-items: start;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .cz-group {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+
+  .cz-group__title {
+    float: left; /* lets the legend sit inside the padded box like a heading */
+    width: 100%;
+    margin-bottom: var(--space-3);
+    padding: 0;
+    font-size: var(--step-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .cz-group__title + * {
+    clear: left;
+  }
+
+  .cz-seg {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ground);
+  }
+
+  .cz-seg__option {
+    position: relative;
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    padding: 4px var(--space-2);
+    border-radius: 6px;
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .cz-seg__option input,
+  .cz-swatch input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .cz-seg__option:has(input:checked) {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .cz-seg__option:has(input:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cz-seg__option:not(:has(input:checked)):hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .cz-seg__option {
+      min-height: 44px;
+    }
+  }
+
+  .cz-notes {
+    display: grid;
+    margin-top: var(--space-3);
+  }
+
+  .cz-note {
+    grid-area: 1 / 1;
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .cz-note--static {
+    margin-top: var(--space-4);
+  }
+
+  .cz-picked {
+    min-height: 1.5em;
+    margin-bottom: var(--space-3);
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+
+  .cz-picked span {
+    display: none;
+  }
+
+  .cz-picked span[data-picked='ato'] {
+    display: inline;
+  }
+
+  /* Preview well: the combined item in the chosen colour, like the pane's live preview */
+  .cz-preview {
+    display: grid;
+    place-items: center;
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-s);
+    background-color: var(--wallpaper-base);
+    background-image: var(--ld-wallpaper);
+  }
+
+  /* A short piece of menu bar (.mac-bar) holding one row of the colour render */
+  .cz-preview__crop {
+    --row: 0;
+    width: min(277px, 100%);
+    aspect-ratio: 277 / 24;
+    overflow: hidden;
+    border-radius: 6px;
+    box-shadow: var(--shadow-popover);
+    container-type: inline-size;
+  }
+
+  .cz-preview__crop :global(.cz-preview__shot) {
+    display: block;
+    transform: translateY(calc(var(--row) * -30 / 277 * 100cqw));
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  .cz-swatches {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-1);
+    margin-top: var(--space-4);
+  }
+
+  .cz-swatch {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding-top: 4px;
+    cursor: pointer;
+  }
+
+  .cz-swatch__dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
+  .cz-swatch:has(input:checked) .cz-swatch__dot {
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--focus-ring);
+  }
+
+  .cz-swatch:has(input:focus-visible) .cz-swatch__dot {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 5px;
+  }
+
+  .cz-swatch:active .cz-swatch__dot {
+    transform: scale(0.94);
+  }
+
+  .cz-swatch__name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .cz-swatch:has(input:checked) .cz-swatch__name {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @media (pointer: coarse) {
+    .cz-swatch {
+      min-height: 56px;
+    }
+  }
+
+  /* ---- The switch itself: :has() reads the radios; no JS ----------------------------------- */
+
+  @supports selector(:has(*)) {
+    .cz-strip:not([data-style='all']),
+    .cz-note:not([data-note='all']):not(.cz-note--static) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .cz:has([data-cz-style='compact']:checked) .cz-strip[data-style='compact'],
+    .cz:has([data-cz-style='variants']:checked) .cz-strip[data-style='variants'],
+    .cz:has([data-cz-style='compact']:checked) .cz-note[data-note='compact'],
+    .cz:has([data-cz-style='variants']:checked) .cz-note[data-note='variants'] {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .cz:has([data-cz-style]:not([value='all']):checked) .cz-strip[data-style='all'],
+    .cz:has([data-cz-style]:not([value='all']):checked) .cz-note[data-note='all'] {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .cz:has([data-cz-colour]:not([value='ato']):checked) .cz-picked span[data-picked='ato'] {
+      display: none;
+    }
+
+    .cz:has([data-cz-colour='blue']:checked) .cz-picked span[data-picked='blue'],
+    .cz:has([data-cz-colour='green']:checked) .cz-picked span[data-picked='green'],
+    .cz:has([data-cz-colour='purple']:checked) .cz-picked span[data-picked='purple'],
+    .cz:has([data-cz-colour='pink']:checked) .cz-picked span[data-picked='pink'],
+    .cz:has([data-cz-colour='mono']:checked) .cz-picked span[data-picked='mono'] {
+      display: inline;
+    }
+
+    /* The window shows the pane picked (Appearance by default) */
+    .cz-window :global(.cz-pane--menubar),
+    .cz:has([data-cz-pane='menubar']:checked) .cz-window :global(.cz-pane--appearance) {
+      display: none;
+    }
+
+    .cz:has([data-cz-pane='menubar']:checked) .cz-window :global(.cz-pane--menubar) {
+      display: block;
+    }
+
+    .cz:has([data-cz-colour='blue']:checked) .cz-preview__crop { --row: 1; }
+    .cz:has([data-cz-colour='green']:checked) .cz-preview__crop { --row: 2; }
+    .cz:has([data-cz-colour='purple']:checked) .cz-preview__crop { --row: 3; }
+    .cz:has([data-cz-colour='pink']:checked) .cz-preview__crop { --row: 4; }
+    .cz:has([data-cz-colour='mono']:checked) .cz-preview__crop { --row: 5; }
+  }
+
+  /* No :has(): every strip and colour row shows, labelled; the controls would do nothing */
+  @supports not selector(:has(*)) {
+    .cz-seg,
+    .cz-swatches,
+    .cz-picked,
+    .cz-tabs,
+    .cz-panes,
+    .cz-hint {
+      display: none;
+    }
+
+    /* Both panes, one under the other */
+    .cz-screen {
+      height: auto;
+    }
+
+    .cz-window {
+      display: grid;
+      gap: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+
+    .cz-bar {
+      height: auto;
+      gap: var(--space-3);
+      padding: var(--space-5);
+    }
+
+    .cz-strip {
+      grid-area: auto;
+    }
+
+    .cz-strip__label {
+      display: block;
+      color: var(--dark-ink);
+      font-size: 0.8125rem;
+    }
+
+    .cz-notes {
+      gap: var(--space-2);
+    }
+
+    .cz-note {
+      grid-area: auto;
+    }
+
+    .cz-preview__crop {
+      aspect-ratio: auto;
+    }
+  }
+
+  /* ---- Narrower screens ---------------------------------------------------------------------- */
+
+  @media (min-width: 700px) {
+    .cz-rail {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 699.98px) {
+    .cz-screen {
+      display: block;
+      height: auto;
+      padding-bottom: var(--space-4);
+    }
+
+    /* The strip scrolls sideways at true size; the start is CPU, like the hero */
+    .cz-bar {
+      justify-items: start;
+      overflow-x: auto;
+      padding-right: 0;
+      scrollbar-width: none;
+    }
+
+    .cz-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cz-strip,
+    .cz-strip :global(.cz-strip__shot) {
+      justify-items: start;
+      max-width: none;
+    }
+
+    /* The whole window, scaled to the screen; the segmented control under it picks the pane.
+       Stretched explicitly: the screen is a block here, and a centred block takes its content's
+       width, which is 0 for an inline-size container. */
+    .cz-window {
+      justify-self: stretch;
+      width: auto;
+      margin: var(--space-5) var(--space-4) 0;
+    }
+
+    /* Equal segments, one per option; labels wrap at spaces inside their own segment */
+    .cz-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cz-panes .cz-seg {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

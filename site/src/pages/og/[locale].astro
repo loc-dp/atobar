@@ -1,0 +1,212 @@
+---
+/**
+ * The social card, one per language: a 1200x630 page that scripts/og.mjs screenshots into
+ * public/og-<locale>.png. Built like the hero: the wordmark and headline on the page ground, and a
+ * slice of the hero wallpaper with the real menu bar strip and the CPU popover on the shared macOS
+ * material. Pinned to the light scheme. The popover's numbers are legible, so the card carries the
+ * "Demo readings" label. Not a page to index: noindex here, and the sitemap filter drops /og/.
+ */
+import '../../styles/global.css';
+import '../../components/desktop/desktop.css';
+import Shot from '../../components/Shot.astro';
+import { locales, t, type Locale } from '../../i18n';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const icon = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/apple-touch-icon.png`;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1200" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+    <title>{t(locale, 'meta.title')}</title>
+  </head>
+  <body>
+    <main class="og">
+      <div class="og__copy">
+        <p class="og__brand">
+          <img src={icon} width="52" height="52" alt="" />
+          <span translate="no">AtoBar</span>
+        </p>
+        <h1 class="og__title">{t(locale, 'hero.title')}</h1>
+        <p class="og__trust mono">{t(locale, 'hero.trust')}</p>
+      </div>
+
+      <div class="og__screen mat-light" data-theme="light">
+        <span class="ld-cross og__cross" aria-hidden="true"></span>
+        <div class="og__bar mac-bar">
+          <Shot name="menubar-all" locale={locale} themeOverride="light" priority class="og__strip" />
+        </div>
+        <div class="og__popover mac-material">
+          <Shot name="popover-cpu" locale={locale} themeOverride="light" priority />
+        </div>
+        <p class="og__demo mac-material">
+          <span class="og__dot" aria-hidden="true"></span>{t(locale, 'hero.demoLabel')}
+        </p>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(html) {
+    color-scheme: light;
+  }
+
+  :global(body) {
+    margin: 0;
+    background: var(--ground);
+  }
+
+  .og {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  /* ---- Copy: wordmark, headline, the facts line ------------------------------------------ */
+
+  .og__copy {
+    position: absolute;
+    inset: 56px auto 56px 64px;
+    display: flex;
+    flex-direction: column;
+    width: 468px;
+  }
+
+  .og__brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .og__brand img {
+    border-radius: 12px;
+  }
+
+  .og__title {
+    margin: auto 0 0;
+    padding-block: 0.06em;
+    font-size: 62px;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  :lang(vi) .og__title {
+    font-size: 58px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  /* One line in both languages */
+  .og__trust {
+    margin: 28px 0 0;
+    color: var(--ink-2);
+    font-size: 18px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* ---- A slice of the hero wallpaper, running off the right and bottom edges ---------------- */
+
+  .og__screen {
+    position: absolute;
+    top: 56px;
+    left: 572px;
+    width: 660px;
+    height: 620px;
+    isolation: isolate;
+    border-radius: 14px;
+    background-color: var(--wallpaper-base);
+    background-image: var(--ld-wallpaper);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 40px 80px -40px rgba(27, 27, 26, 0.35);
+  }
+
+  .og__screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: var(--ld-grain);
+  }
+
+  /* The hero's drafting crosshair, outside the one corner the card shows */
+  .og__cross {
+    top: -16.5px;
+    left: -16.5px;
+  }
+
+  /* The menu bar: the strip sits at its right end, where menu extras live */
+  .og__bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    height: 24px;
+    padding-right: 38px;
+    border-top-left-radius: 14px;
+  }
+
+  .og__bar :global(.og__strip),
+  .og__bar :global(img) {
+    display: block;
+  }
+
+  /* The CPU popover, dropped from the CPU item (the strip's first item) */
+  .og__popover {
+    position: absolute;
+    top: 30px;
+    left: 22px;
+    z-index: 1;
+    width: 340px;
+  }
+
+  .og__popover :global(picture),
+  .og__popover :global(img) {
+    display: block;
+  }
+
+  .og__demo {
+    position: absolute;
+    right: 52px;
+    bottom: 104px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    color: var(--light-ink);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .og__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+</style>

@@ -1,0 +1,147 @@
+/*
+ * The macOS materials the screenshots sit on. Popovers, menu bar strips and the fan curve editor
+ * are rendered on a transparent background (Scripts/render-shots.sh), as they are drawn over a
+ * translucent material in the app: these classes draw that material behind them.
+ *
+ *   .mac-material  a popover or panel: tinted, blurred wallpaper through it, rounded, 0.5px edge
+ *                  and inner highlight, large soft shadow
+ *   .mac-bar       a menu bar: the translucent bar with its bottom hairline
+ *
+ * Which tint shows follows the page scheme; `.mat-light` / `.mat-dark` or a `data-theme`
+ * attribute (the live desktop's demo switch) pins one for a subtree. Without backdrop-filter, or
+ * when the visitor asks for less transparency, both fall back to an opaque grey close to the
+ * old flat renders (white 0.96 / 0.17).
+ * Greys with alpha only: these are the system's materials, not page colours.
+ *
+ * The tints are denser than a bare 72% wash on purpose: the screenshots' text has the app's own
+ * alpha (secondary labels are 50-55% ink), so the material behind it must stay light (or dark)
+ * enough that every label reads at least as well as on the old flat grey, over the wallpaper's
+ * darkest blue and its orange corner alike. The light backdrop is brightened and the dark one
+ * dimmed, as macOS does, which keeps the wallpaper's colour without its contrast.
+ */
+
+:root {
+  --mat-light-tint: rgba(252, 252, 252, 0.88);
+  --mat-light-solid: rgb(245 245 245);
+  --mat-light-edge: rgba(0, 0, 0, 0.16);
+  --mat-light-highlight: rgba(255, 255, 255, 0.55);
+  --mat-light-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), 0 18px 44px -6px rgba(0, 0, 0, 0.3);
+  --mat-light-filter: blur(40px) saturate(130%) brightness(1.5);
+  --bar-light-tint: rgba(246, 246, 246, 0.74);
+  --bar-light-solid: rgb(236 236 236);
+  --bar-light-line: rgba(0, 0, 0, 0.1);
+
+  --mat-dark-tint: rgba(20, 20, 22, 0.82);
+  --mat-dark-solid: rgb(43 43 44);
+  --mat-dark-edge: rgba(0, 0, 0, 0.62);
+  --mat-dark-highlight: rgba(255, 255, 255, 0.16);
+  --mat-dark-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 18px 44px -6px rgba(0, 0, 0, 0.5);
+  --mat-dark-filter: blur(36px) saturate(140%) brightness(0.6);
+  --bar-dark-tint: rgba(30, 30, 30, 0.56);
+  --bar-dark-solid: rgb(40 40 40);
+  --bar-dark-line: rgba(0, 0, 0, 0.35);
+
+  --bar-filter: blur(24px) saturate(180%);
+  /* NSPopover's corner */
+  --mat-radius: 10px;
+}
+
+/* The scheme in use: the page's, unless a subtree pins one */
+:root,
+.mat-light,
+[data-theme='light'] {
+  --mat-tint: var(--mat-light-tint);
+  --mat-solid: var(--mat-light-solid);
+  --mat-edge: var(--mat-light-edge);
+  --mat-highlight: var(--mat-light-highlight);
+  --mat-shadow: var(--mat-light-shadow);
+  --mat-filter: var(--mat-light-filter);
+  --bar-tint: var(--bar-light-tint);
+  --bar-solid: var(--bar-light-solid);
+  --bar-line: var(--bar-light-line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mat-tint: var(--mat-dark-tint);
+    --mat-solid: var(--mat-dark-solid);
+    --mat-edge: var(--mat-dark-edge);
+    --mat-highlight: var(--mat-dark-highlight);
+    --mat-shadow: var(--mat-dark-shadow);
+    --mat-filter: var(--mat-dark-filter);
+    --bar-tint: var(--bar-dark-tint);
+    --bar-solid: var(--bar-dark-solid);
+    --bar-line: var(--bar-dark-line);
+  }
+}
+
+.mat-dark,
+[data-theme='dark'] {
+  --mat-tint: var(--mat-dark-tint);
+  --mat-solid: var(--mat-dark-solid);
+  --mat-edge: var(--mat-dark-edge);
+  --mat-highlight: var(--mat-dark-highlight);
+  --mat-shadow: var(--mat-dark-shadow);
+  --mat-filter: var(--mat-dark-filter);
+  --bar-tint: var(--bar-dark-tint);
+  --bar-solid: var(--bar-dark-solid);
+  --bar-line: var(--bar-dark-line);
+}
+
+/* A component may place it absolutely; this only makes sure the highlight has a box to sit in */
+:where(.mac-material) {
+  position: relative;
+}
+
+.mac-material {
+  overflow: hidden;
+  border-radius: var(--mat-radius);
+  background: var(--mat-solid);
+  box-shadow:
+    0 0 0 0.5px var(--mat-edge),
+    var(--mat-shadow);
+}
+
+/* The 0.5px inner highlight macOS draws inside the edge, above the screenshot */
+.mac-material::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.5px var(--mat-highlight);
+  pointer-events: none;
+}
+
+.mac-bar {
+  background: var(--bar-solid);
+  box-shadow: inset 0 -0.5px var(--bar-line);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .mac-material {
+    background: var(--mat-tint);
+    -webkit-backdrop-filter: var(--mat-filter);
+    backdrop-filter: var(--mat-filter);
+  }
+
+  .mac-bar {
+    background: var(--bar-tint);
+    -webkit-backdrop-filter: var(--bar-filter);
+    backdrop-filter: var(--bar-filter);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mac-material {
+    background: var(--mat-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .mac-bar {
+    background: var(--bar-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

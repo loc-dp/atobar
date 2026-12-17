@@ -1,0 +1,739 @@
+/*
+ * The live desktop: a CSS-only wallpaper, a true-scale macOS menu bar in the DOM, and the real
+ * popover screenshot under the selected item. The demo has its own light/dark switch, so its
+ * colours live in --ld-* properties keyed on [data-theme]; without JS it follows the page scheme.
+ * Colours are the spec tokens plus the wallpaper the spec asks for (warm orange to deep blue).
+ */
+
+.ld {
+  /* Menu bar metrics; --s scales the whole bar (1.25 on phones). */
+  --s: 1;
+  --bar-h: calc(24px * var(--s));
+  --hit-h: var(--bar-h);
+  --pop-w: 340px;
+  --pop-top: calc(var(--bar-h) + 6px);
+
+  /* Demo theme: light. The menu bar and popover materials follow data-theme (material.css). */
+  --ld-ink: var(--light-ink);
+  --ld-ink-2: color-mix(in srgb, var(--light-ink) 56%, transparent);
+  --ld-hl: rgba(0, 0, 0, 0.11);
+  --ld-hl-hover: rgba(0, 0, 0, 0.06);
+  --ld-track: rgba(0, 0, 0, 0.1);
+  --ld-ok: var(--light-ok);
+  --ld-focus: var(--light-accent-text);
+  --ld-pop-bg: var(--light-ground);
+  --ld-dim: 0;
+
+  width: min(1280px, 100% - 48px);
+  margin-inline: auto;
+}
+
+.ld[data-theme='dark'] {
+  --ld-ink: var(--dark-ink);
+  --ld-ink-2: color-mix(in srgb, var(--dark-ink) 62%, transparent);
+  --ld-hl: rgba(255, 255, 255, 0.18);
+  --ld-hl-hover: rgba(255, 255, 255, 0.09);
+  --ld-track: rgba(255, 255, 255, 0.16);
+  --ld-ok: var(--dark-ok);
+  --ld-focus: var(--accent);
+  --ld-pop-bg: var(--dark-surface);
+  --ld-dim: 1;
+}
+
+/* No choice made (or no JS): the demo follows the page's scheme. */
+@media (prefers-color-scheme: dark) {
+  .ld:not([data-theme='light']) {
+    --ld-ink: var(--dark-ink);
+    --ld-ink-2: color-mix(in srgb, var(--dark-ink) 62%, transparent);
+    --ld-hl: rgba(255, 255, 255, 0.18);
+    --ld-hl-hover: rgba(255, 255, 255, 0.09);
+    --ld-track: rgba(255, 255, 255, 0.16);
+    --ld-ok: var(--dark-ok);
+    --ld-focus: var(--accent);
+    --ld-pop-bg: var(--dark-surface);
+    --ld-dim: 1;
+  }
+}
+
+/* ---- Frame and wallpaper ------------------------------------------------------------------- */
+
+/* The wallpaper and its printed grain, shared with the scroll tour's desktop and tiles */
+:root {
+  --ld-wallpaper:
+    radial-gradient(70% 85% at 4% 100%, rgba(255, 85, 0, 1) 0%, rgba(255, 85, 0, 0.72) 26%, rgba(255, 85, 0, 0) 66%),
+    radial-gradient(58% 70% at 38% 104%, rgba(214, 46, 84, 0.95) 0%, rgba(214, 46, 84, 0.35) 40%, rgba(214, 46, 84, 0) 72%),
+    radial-gradient(44% 64% at 24% 40%, rgba(120, 52, 140, 0.55) 0%, rgba(120, 52, 140, 0) 70%),
+    radial-gradient(50% 58% at 98% 0%, rgba(70, 120, 230, 0.8) 0%, rgba(70, 120, 230, 0) 70%),
+    radial-gradient(60% 70% at 76% 84%, rgba(36, 30, 104, 0.95) 0%, rgba(36, 30, 104, 0) 72%),
+    linear-gradient(165deg, #183478 0%, var(--wallpaper-base) 55%, #151a52 100%);
+  --ld-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ld-frame {
+  position: relative;
+}
+
+/* Drafting crosshairs 12px outside each corner */
+.ld-cross {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+}
+.ld-cross--tl { top: -16.5px; left: -16.5px; }
+.ld-cross--tr { top: -16.5px; right: -16.5px; }
+.ld-cross--bl { bottom: -16.5px; left: -16.5px; }
+.ld-cross--br { bottom: -16.5px; right: -16.5px; }
+
+.ld-screen {
+  position: relative;
+  isolation: isolate;
+  height: clamp(600px, 68vh, 760px);
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: var(--wallpaper-base);
+  background-image: var(--ld-wallpaper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 40px 80px -40px rgba(27, 27, 26, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ld-screen {
+    box-shadow: none;
+  }
+}
+
+/* Printed grain, then the dark-demo dimmer, then the inner hairline */
+.ld-screen::before,
+.ld-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.ld-screen::before {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: var(--ld-grain);
+}
+
+.ld-screen::after {
+  background: rgba(0, 0, 0, 0.3);
+  opacity: var(--ld-dim);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: opacity var(--dur-swap) var(--ease-out);
+}
+
+/* ---- Menu bar ------------------------------------------------------------------------------- */
+
+.ld-menubar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--bar-h);
+  padding-inline: 10px 6px;
+  color: var(--ld-ink);
+  /* Background, blur and hairline: .mac-bar (material.css) */
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: var(--bar-h);
+  letter-spacing: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Theme changes are instant here (colour is not animated); the wallpaper dimmer cross-fades. */
+}
+
+.ld-system {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ld-apple {
+  flex: none;
+  width: 14px;
+  height: 17px;
+  margin: -1px 12px 0 4px;
+  fill: currentColor;
+}
+
+.ld-app,
+.ld-menu {
+  padding-inline: 9px;
+}
+
+.ld-app {
+  font-weight: 700;
+}
+
+.ld-extras {
+  display: flex;
+  align-items: center;
+  gap: calc(2px * var(--s));
+  height: var(--hit-h);
+}
+
+.ld-item {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  height: var(--hit-h);
+  margin: 0;
+  padding: 0 calc(6px * var(--s));
+  border: 0;
+  border-radius: calc(5px * var(--s));
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* macOS-shaped highlight: 22px tall, radius 5, no transition */
+.ld-item::before {
+  content: '';
+  position: absolute;
+  inset: calc(1px * var(--s)) 0 auto;
+  height: calc(var(--bar-h) - 2px * var(--s));
+  border-radius: calc(5px * var(--s));
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ld-item:hover::before {
+    background: var(--ld-hl-hover);
+  }
+}
+
+.ld-item[aria-selected='true'] {
+  anchor-name: --ld-selected;
+}
+
+.ld[data-open='true'] .ld-item[aria-selected='true']::before {
+  background: var(--ld-hl);
+}
+
+.ld-item:focus-visible {
+  outline: none;
+}
+
+.ld-item:focus-visible::before {
+  outline: 2px solid var(--ld-focus);
+  outline-offset: 1px;
+}
+
+.ld-item__body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(5px * var(--s));
+  height: var(--bar-h);
+}
+
+.ld-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ld-label {
+  font-size: calc(8.5px * var(--s));
+  font-weight: 600;
+  line-height: calc(9px * var(--s));
+  letter-spacing: 0.03em;
+  color: var(--ld-ink-2);
+}
+
+.ld-value {
+  min-width: 3.3ch;
+  font-size: calc(12.5px * var(--s));
+  font-weight: 500;
+  line-height: calc(13px * var(--s));
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ld-value--solo {
+  min-width: 0;
+  font-size: calc(13px * var(--s));
+}
+
+/* CPU per-core bars */
+.ld-bars {
+  display: flex;
+  gap: calc(0.5px * var(--s));
+  height: calc(15px * var(--s));
+}
+
+.ld-bar {
+  display: flex;
+  align-items: flex-end;
+  width: calc(2px * var(--s));
+  overflow: hidden;
+  border-radius: 0.5px;
+  background: var(--ld-track);
+}
+
+.ld-bar__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+  transition: transform 300ms var(--ease-out);
+}
+
+/* GPU sparkline */
+.ld-spark {
+  width: calc(26px * var(--s));
+  height: calc(15px * var(--s));
+  padding-top: 1px;
+  overflow: visible;
+  border-radius: calc(3px * var(--s));
+  background: var(--ld-track);
+}
+
+.ld-spark__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ld-spark__area {
+  fill: var(--accent);
+  opacity: 0.22;
+}
+
+/* Memory and disk rings */
+.ld-ring {
+  width: calc(16px * var(--s));
+  height: calc(16px * var(--s));
+}
+
+.ld-ring circle {
+  fill: none;
+  stroke-width: 2.6;
+}
+
+.ld-ring__track {
+  stroke: var(--ld-track);
+}
+
+.ld-ring__fill {
+  stroke: var(--ld-ok);
+}
+
+/* Network: two rates stacked */
+.ld-net {
+  display: flex;
+  flex-direction: column;
+  gap: calc(1px * var(--s));
+}
+
+.ld-net__row {
+  display: flex;
+  align-items: center;
+  gap: calc(4px * var(--s));
+}
+
+.ld-net__arrow {
+  width: calc(6px * var(--s));
+  height: calc(5px * var(--s));
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.ld-net__arrow--up {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.ld-value--rate {
+  min-width: 5.4ch;
+  font-size: calc(10.5px * var(--s));
+  line-height: calc(10.5px * var(--s));
+  text-align: left;
+}
+
+/* Battery and weather glyphs */
+.ld-battery {
+  width: calc(23px * var(--s));
+  height: calc(11.5px * var(--s));
+}
+
+.ld-battery__case {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  opacity: 0.45;
+}
+
+.ld-battery__level,
+.ld-battery__nub {
+  fill: currentColor;
+}
+
+.ld-battery__nub {
+  opacity: 0.45;
+}
+
+.ld-weather {
+  width: calc(19px * var(--s));
+  height: calc(15px * var(--s));
+}
+
+.ld-weather__sun circle {
+  fill: currentColor;
+}
+
+.ld-weather__sun path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.ld-weather__cloud {
+  fill: currentColor;
+  stroke: var(--ld-pop-bg);
+  stroke-width: 1.2;
+  paint-order: stroke;
+}
+
+/* ---- Popover -------------------------------------------------------------------------------- */
+
+.ld-popover {
+  position: absolute;
+  top: var(--pop-top);
+  right: 12px;
+  /* JS sets --pop-x (centred, clamped). Without JS, anchor the popover to the selected item where
+     CSS anchor positioning exists; elsewhere the fallback is invalid and it sits at the right. */
+  left: var(--pop-x, calc(anchor(--ld-selected center) - var(--pop-w) / 2));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: var(--pop-w);
+  max-height: calc(100% - var(--pop-top) - 16px);
+  /* Tint, blur, corner, edge and shadow: .mac-material (material.css) */
+  transform-origin: 50% 0;
+  transition:
+    opacity var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+}
+
+.ld[data-open='false'] .ld-popover {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  pointer-events: none;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out),
+    visibility 0s linear 150ms;
+}
+
+.ld-panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.ld-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.ld-panel:focus-visible {
+  outline: 2px solid var(--ld-focus);
+  outline-offset: -2px;
+}
+
+.ld-panel img {
+  width: var(--pop-w);
+  max-width: 100%;
+  height: auto;
+}
+
+.ld-shot--dark {
+  display: none;
+}
+
+.ld[data-theme='dark'] .ld-shot--light {
+  display: none;
+}
+
+.ld[data-theme='dark'] .ld-shot--dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ld:not([data-theme='light']) .ld-shot--light {
+    display: none;
+  }
+
+  .ld:not([data-theme='light']) .ld-shot--dark {
+    display: block;
+  }
+}
+
+/* ---- Caption and theme switch --------------------------------------------------------------- */
+
+.ld-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--step-small);
+  line-height: 1.4;
+}
+
+.ld-caption__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+}
+
+.ld:not([data-ready]) .ld-caption__hint {
+  display: none; /* the items only open with JS */
+}
+
+.ld-caption__hint::before {
+  content: '·';
+  margin-right: var(--space-2);
+}
+
+.ld-live {
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ld[data-live] .ld-live {
+    animation: ld-pulse 2s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes ld-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ld-theme {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.ld-theme[hidden] {
+  display: none;
+}
+
+.ld-theme__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 30px;
+  padding-inline: var(--space-3);
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-size: var(--step-small);
+  cursor: pointer;
+}
+
+.ld-theme__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ld-theme__option:has(input:checked) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.ld-theme__option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ld-theme__option:not(:has(input:checked)):hover {
+    color: var(--ink);
+  }
+}
+
+/* ---- Load moment: the screen settles, extras arrive right to left, the popover drops in ------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ld-screen {
+    animation: ld-fade 200ms var(--ease-out) backwards;
+  }
+
+  .ld-item {
+    animation: ld-extra 180ms var(--ease-out) backwards;
+    animation-delay: calc(90ms + var(--order) * 25ms);
+  }
+
+  .ld-popover {
+    animation: ld-drop var(--dur-ui) var(--ease-out) backwards;
+    animation-delay: 300ms;
+  }
+}
+
+@keyframes ld-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ld-extra {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+@keyframes ld-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* ---- Under 900px: full-bleed screen, scrolling strip at 1.25x, popover centred below ---------- */
+
+@media (max-width: 899.98px) {
+  .ld {
+    --s: 1.25;
+    --hit-h: 44px;
+    width: 100%;
+  }
+
+  .ld-cross {
+    display: none;
+  }
+
+  .ld-screen {
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The bar is 24px of a 44px touch row: tint only that band (no blur, which would fill the row) */
+  .ld .ld-menubar {
+    position: relative;
+    height: var(--hit-h);
+    padding: 0;
+    background: linear-gradient(var(--bar-tint), var(--bar-tint)) top / 100% var(--bar-h) no-repeat;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* The same opaque band as .mac-bar's fallback when less transparency is asked for */
+  @media (prefers-reduced-transparency: reduce) {
+    .ld .ld-menubar {
+      background-image: linear-gradient(var(--bar-solid), var(--bar-solid));
+    }
+  }
+
+  .ld-menubar::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--bar-h) - 1px) 0 auto;
+    height: 1px;
+    background: var(--bar-line);
+    pointer-events: none;
+  }
+
+  .ld-system {
+    display: none;
+  }
+
+  .ld-extras {
+    flex: 1;
+    gap: 4px;
+    padding-inline: 14px 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 24px), transparent);
+  }
+
+  .ld-extras::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ld-item {
+    scroll-snap-align: start;
+  }
+
+  /* The open item keeps a visible link to the popover below it */
+  .ld[data-open='true'] .ld-item[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--bar-h) + 3px) 8px auto;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+
+  .ld .ld-popover {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: min(var(--pop-w), 100% - 32px);
+    height: 560px;
+    max-height: 560px;
+    margin: var(--space-2) auto 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ld .ld-popover::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 44px;
+    background: linear-gradient(to top, var(--mat-solid) 8%, transparent);
+    pointer-events: none;
+  }
+
+  .ld-caption {
+    padding-inline: var(--gutter);
+  }
+}

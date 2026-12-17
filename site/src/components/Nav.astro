@@ -1,0 +1,270 @@
+---
+import { altLocale, localePath, t, type Locale } from '../i18n';
+import { downloadHref, getRelease, REPO_URL } from '../lib/release';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const other = altLocale(locale);
+const release = await getRelease();
+const download = downloadHref(release);
+const anchors = ['features', 'install', 'faq'] as const;
+// The 64px app icon doubles as the favicon, so the browser fetches it once.
+const appIcon = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/favicon.png`;
+---
+
+<header class="site-nav" data-nav>
+  <nav class="site-nav__bar" aria-label={t(locale, 'nav.label')}>
+    <a class="site-nav__brand" href={localePath(locale)} aria-label={t(locale, 'nav.home')}>
+      <img src={appIcon} width="26" height="26" alt="" />
+      <span translate="no">AtoBar</span>
+    </a>
+    <ul class="site-nav__links" role="list">
+      {
+        anchors.map((a) => (
+          <li>
+            <a href={`#${a}`}>{t(locale, `nav.${a}`)}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="site-nav__end">
+      <a class="site-nav__lang" href={localePath(other)} hreflang={other} lang={other}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="8" cy="8" r="6.4"></circle>
+          <path d="M1.6 8h12.8M8 1.6c1.8 1.8 2.6 4 2.6 6.4S9.8 12.6 8 14.4C6.2 12.6 5.4 10.4 5.4 8S6.2 3.4 8 1.6Z"></path>
+        </svg>
+        {t(other, 'lang.self')}
+      </a>
+      <a class="site-nav__icon" href={REPO_URL} aria-label={t(locale, 'nav.githubLabel')}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+          ></path>
+        </svg>
+      </a>
+      <a class="btn btn--primary site-nav__download" href={download} data-nav-download>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 3.5v9M6 8.75l4 4 4-4M4 16h12"></path>
+        </svg>
+        {t(locale, 'nav.download')}
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  // Progressive: without JS the bar is solid and the Download pill always shows.
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const heroButton = document.getElementById('hero-download');
+  if (nav) {
+    const update = () => {
+      nav.dataset.scrolled = String(window.scrollY > 8);
+    };
+    let queued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    update();
+
+    if (!heroButton) {
+      nav.dataset.pill = 'shown';
+    } else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          const hidden = entry.isIntersecting || entry.boundingClientRect.top > window.innerHeight;
+          nav.dataset.pill = hidden ? 'hidden' : 'shown';
+        },
+        { rootMargin: '-64px 0px 0px 0px' },
+      ).observe(heroButton);
+    }
+  }
+</script>
+
+<style>
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-top: var(--space-3);
+  }
+
+  .site-nav__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    /* Wider than the content column by the inner padding, so the wordmark lines up with the h1 */
+    width: min(var(--content-max) + 2 * var(--space-4), 100% - 2 * var(--gutter) + 2 * var(--space-4));
+    height: 52px;
+    margin-inline: auto;
+    padding: 0 var(--space-1) 0 var(--space-4);
+  }
+
+  /* The bar's surface fades in once the page scrolls; opacity only */
+  .site-nav__bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.25);
+    transition: opacity var(--dur-swap) var(--ease-out);
+  }
+
+  :global(.js) .site-nav:not([data-scrolled='true']) .site-nav__bar::before {
+    opacity: 0;
+  }
+
+  .site-nav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-right: var(--space-3);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .site-nav__brand img {
+    border-radius: 6px;
+  }
+
+  .site-nav__links {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav__links a,
+  .site-nav__lang,
+  .site-nav__icon {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-s);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    text-decoration: none;
+  }
+
+  .site-nav__end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: auto;
+  }
+
+  .site-nav__lang {
+    gap: 6px;
+  }
+
+  .site-nav__lang svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .site-nav__icon {
+    justify-content: center;
+    min-width: 40px;
+    padding: 0;
+  }
+
+  .site-nav__icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav__links a:hover,
+    .site-nav__lang:hover,
+    .site-nav__icon:hover {
+      background: var(--hover-fill);
+      color: var(--ink);
+    }
+  }
+
+  /* Concentric with the bar: 12 radius minus the 4px inset */
+  .site-nav__download {
+    min-height: 40px;
+    margin-left: var(--space-2);
+    padding-inline: 14px 16px;
+    border-radius: var(--radius-s);
+    font-size: var(--step-small);
+  }
+
+  /* With JS (the html.js class is set before first paint) the pill starts hidden and appears once
+     the hero's own button leaves the screen; without JS it always shows. No flash either way. */
+  :global(.js) .site-nav:not([data-pill='shown']) .site-nav__download {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-nav[data-pill='shown'] .site-nav__download {
+      animation: nav-pill var(--dur-ui) var(--ease-out);
+    }
+  }
+
+  @keyframes nav-pill {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (max-width: 799.98px) {
+    .site-nav__links {
+      display: none;
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .site-nav__bar {
+      width: calc(100% - 2 * var(--space-2));
+      gap: var(--space-2);
+      padding-left: var(--space-3);
+    }
+
+    .site-nav__brand {
+      margin-right: 0;
+    }
+
+    .site-nav__lang svg {
+      display: none;
+    }
+
+    /* The hero and footer carry GitHub links; the phone bar keeps brand, language and Download */
+    .site-nav__icon {
+      display: none;
+    }
+
+    .site-nav__lang {
+      padding-inline: var(--space-2);
+    }
+
+    .site-nav__download {
+      margin-left: 0;
+      padding-inline: 12px 14px;
+    }
+  }
+</style>

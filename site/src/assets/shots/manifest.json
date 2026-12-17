@@ -1,0 +1,224 @@
+{
+  "langs": [
+    "en",
+    "vi"
+  ],
+  "shots": [
+    {
+      "height": 48,
+      "kind": "menubar",
+      "name": "menubar-all",
+      "width": 1114
+    },
+    {
+      "height": 48,
+      "kind": "menubar",
+      "name": "menubar-compact",
+      "width": 538
+    },
+    {
+      "height": 48,
+      "kind": "menubar",
+      "name": "menubar-variants",
+      "width": 1468
+    },
+    {
+      "height": 348,
+      "kind": "menubar",
+      "name": "menubar-themes",
+      "width": 554
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-cpu",
+      "width": 680
+    },
+    {
+      "height": 1014,
+      "kind": "popover",
+      "name": "popover-gpu",
+      "width": 680
+    },
+    {
+      "height": 1332,
+      "kind": "popover",
+      "name": "popover-memory",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-disks",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-network",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-sensors",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-power",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-time",
+      "width": 680
+    },
+    {
+      "height": 1048,
+      "kind": "popover",
+      "name": "popover-weather",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-cpu-processes",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-network-ports",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-sensors-fans",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "history-cpu-1h",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "history-cpu-24h",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "history-cpu-7d",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "history-cpu-30d",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-power-24h",
+      "width": 680
+    },
+    {
+      "height": 1336,
+      "kind": "popover",
+      "name": "popover-power-devices",
+      "width": 680
+    },
+    {
+      "height": 136,
+      "kind": "panel",
+      "name": "hud-grid",
+      "width": 1234
+    },
+    {
+      "height": 346,
+      "kind": "panel",
+      "name": "hud-list",
+      "width": 494
+    },
+    {
+      "height": 620,
+      "kind": "panel",
+      "name": "fan-curve-editor",
+      "width": 864
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-general",
+      "width": 1640
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-menubar",
+      "width": 1640
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-appearance",
+      "width": 1640
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-sensors",
+      "width": 1640
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-battery",
+      "width": 1640
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-alerts",
+      "width": 1640
+    },
+    {
+      "height": 1224,
+      "kind": "window",
+      "name": "settings-about",
+      "width": 1640
+    },
+    {
+      "height": 1064,
+      "kind": "window",
+      "name": "setup-0",
+      "width": 1200
+    },
+    {
+      "height": 1064,
+      "kind": "window",
+      "name": "setup-1",
+      "width": 1200
+    },
+    {
+      "height": 1064,
+      "kind": "window",
+      "name": "setup-2",
+      "width": 1200
+    },
+    {
+      "height": 1064,
+      "kind": "window",
+      "name": "setup-3",
+      "width": 1200
+    }
+  ]
+}

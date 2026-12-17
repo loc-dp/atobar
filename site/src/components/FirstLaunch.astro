@@ -1,0 +1,584 @@
+---
+/**
+ * The first-launch block inside Install: AtoBar is ad-hoc signed and not notarized, so macOS
+ * blocks the first open. A version switch (native radios + :has(), so no JS) picks the steps;
+ * without :has() both sets show, each under its own heading. The Privacy & Security pane and the
+ * shortcut menu are HTML/CSS illustrations, not Apple screenshots. The optional `xattr` command
+ * comes last, after the checksum step it depends on.
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const XATTR = 'xattr -dr com.apple.quarantine /Applications/AtoBar.app';
+const name = `fl-version-${locale}`;
+const appIcon = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/favicon.png`;
+const steps15 = ['1', '2', '3', '4'];
+---
+
+<div class="fl" id="first-launch">
+  <div class="fl__head">
+    <h3>{t(locale, 'firstLaunch.title')}</h3>
+    <p><Text text={t(locale, 'firstLaunch.intro')} /></p>
+  </div>
+
+  <fieldset class="fl-tabs">
+    <legend class="visually-hidden"><Text text={t(locale, 'firstLaunch.tabsLabel')} /></legend>
+    <label class="fl-tabs__option">
+      <input type="radio" name={name} value="15" data-fl="15" checked />
+      <span><Text text={t(locale, 'firstLaunch.tab15')} /></span>
+    </label>
+    <label class="fl-tabs__option">
+      <input type="radio" name={name} value="14" data-fl="14" />
+      <span><Text text={t(locale, 'firstLaunch.tab14')} /></span>
+    </label>
+  </fieldset>
+
+  <div class="fl__body">
+    <div class="fl-panel" data-panel="15">
+      <div class="fl-panel__steps">
+        <h4 class="fl-panel__title"><Text text={t(locale, 'firstLaunch.panel15')} /></h4>
+        <ol class="fl-steps" role="list">
+          {
+            steps15.map((n) => (
+              <li>
+                <span class="fl-steps__n mono" aria-hidden="true">
+                  {n}
+                </span>
+                <span><Text text={t(locale, `firstLaunch.s15.${n}`)} /></span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="fl-art" role="img" aria-label={t(locale, 'firstLaunch.pane.alt')}>
+        <div class="fl-win" aria-hidden="true">
+          <div class="fl-win__side">
+            <span class="fl-win__dots"><i></i><i></i><i></i></span>
+            <span class="fl-win__bar"></span>
+            <span class="fl-win__bar fl-win__bar--short"></span>
+            <span class="fl-win__bar fl-win__bar--on"></span>
+            <span class="fl-win__bar"></span>
+            <span class="fl-win__bar fl-win__bar--short"></span>
+          </div>
+          <div class="fl-win__main">
+            <p class="fl-win__title">{t(locale, 'firstLaunch.pane.title')}</p>
+            <p class="fl-win__section">{t(locale, 'firstLaunch.pane.section')}</p>
+            <div class="fl-win__group">
+              <span class="fl-win__ghost"></span>
+              <div class="fl-win__row">
+                <img src={appIcon} width="22" height="22" alt="" />
+                <span class="fl-win__msg"><Text text={t(locale, 'firstLaunch.pane.blocked')} /></span>
+                <span class="fl-win__btn">
+                  {t(locale, 'firstLaunch.pane.openAnyway')}
+                  <svg class="fl-cursor" viewBox="0 0 16 22">
+                    <path d="M1.5 1.5v15.2l3.9-3.6 2.6 6.3 2.6-1.1-2.6-6.2 5.3-.3Z" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fl-panel" data-panel="14">
+      <div class="fl-panel__steps">
+        <h4 class="fl-panel__title"><Text text={t(locale, 'firstLaunch.panel14')} /></h4>
+        <ol class="fl-steps" role="list">
+          <li>
+            <span class="fl-steps__n mono" aria-hidden="true">1</span>
+            <span><Text text={t(locale, 'firstLaunch.s14.1')} /></span>
+          </li>
+          <li>
+            <span class="fl-steps__n mono" aria-hidden="true">2</span>
+            <span><Text text={t(locale, 'firstLaunch.s14.2')} /></span>
+          </li>
+        </ol>
+        <p class="fl-panel__note"><Text text={t(locale, 'firstLaunch.s14.note')} /></p>
+      </div>
+
+      <div class="fl-art" role="img" aria-label={t(locale, 'firstLaunch.menu.alt')}>
+        <div class="fl-finder" aria-hidden="true">
+          <div class="fl-finder__file">
+            <img src={appIcon} width="48" height="48" alt="" />
+            <span translate="no">AtoBar</span>
+          </div>
+          <div class="fl-menu">
+            <span class="fl-menu__item is-on">
+              {t(locale, 'firstLaunch.menu.open')}
+              <svg class="fl-cursor" viewBox="0 0 16 22">
+                <path d="M1.5 1.5v15.2l3.9-3.6 2.6 6.3 2.6-1.1-2.6-6.2 5.3-.3Z" />
+              </svg>
+            </span>
+            <span class="fl-menu__sep"></span>
+            <span class="fl-menu__item">{t(locale, 'firstLaunch.menu.getInfo')}</span>
+            <span class="fl-menu__item">{t(locale, 'firstLaunch.menu.trash')}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fl-xattr">
+    <div class="fl-xattr__copy">
+      <p class="fl-xattr__title">
+        <span class="fl-chip">{t(locale, 'firstLaunch.optional')}</span>
+        <strong><Text text={t(locale, 'firstLaunch.xattrTitle')} /></strong>
+      </p>
+      <p class="fl-xattr__body"><Text text={t(locale, 'firstLaunch.xattrBody')} /></p>
+    </div>
+    <div class="code-block">
+      <pre translate="no"><code><span class="code-block__prompt" aria-hidden="true">$ </span>{XATTR}</code></pre>
+      <CopyButton text={XATTR} locale={locale} label="xattr" class="code-block__copy" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .fl {
+    margin-top: var(--space-7);
+    padding: clamp(var(--space-5), 4vw, var(--space-7));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-popover);
+    background: var(--surface);
+  }
+
+  .fl__head h3 {
+    font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+    line-height: 1.2;
+  }
+
+  :lang(vi) .fl__head h3 {
+    line-height: 1.35;
+  }
+
+  .fl__head p {
+    max-width: 56ch;
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+  }
+
+  /* ---- Version switch ------------------------------------------------------------------- */
+
+  .fl-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    margin: var(--space-5) 0 0;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    background: var(--ground);
+  }
+
+  .fl-tabs__option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    padding: 4px var(--space-4);
+    border-radius: 6px;
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  @media (max-width: 479.98px) {
+    .fl-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .fl-tabs__option {
+      padding-inline: var(--space-2);
+      font-size: 0.8125rem;
+    }
+  }
+
+  .fl-tabs__option input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .fl-tabs__option:has(input:checked) {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .fl-tabs__option:has(input:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fl-tabs__option:not(:has(input:checked)):hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .fl-tabs__option {
+      min-height: 44px;
+    }
+  }
+
+  /* ---- Panels --------------------------------------------------------------------------- */
+
+  .fl__body {
+    display: grid;
+    margin-top: var(--space-5);
+  }
+
+  .fl-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .fl-panel + .fl-panel {
+    margin-top: var(--space-7);
+  }
+
+  .fl-panel__title {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  @supports selector(:has(*)) {
+    .fl__body > .fl-panel {
+      grid-area: 1 / 1;
+      margin-top: 0;
+    }
+
+    .fl-panel__title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .fl-panel[data-panel='14'],
+    .fl:has([data-fl='14']:checked) .fl-panel[data-panel='15'] {
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .fl:has([data-fl='14']:checked) .fl-panel[data-panel='14'] {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .fl-panel {
+      transition: opacity var(--dur-swap) var(--ease-out);
+    }
+  }
+
+  .fl-steps {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fl-steps li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  .fl-steps__n {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    transform: translateY(-2px);
+  }
+
+  .fl-panel__note {
+    margin-top: var(--space-4);
+    padding-left: calc(24px + var(--space-3));
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  /* ---- Illustrations: stylised, drawn in HTML and CSS ------------------------------------ */
+
+  .fl-art {
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    padding: var(--space-5);
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background-color: var(--wallpaper-base);
+    background-image: var(--ld-wallpaper);
+  }
+
+  .fl-win {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    width: min(100%, 460px);
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-popover);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .fl-win__side {
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    padding: 12px 12px 20px;
+    border-right: 1px solid var(--line);
+    background: var(--ground);
+  }
+
+  .fl-win__dots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .fl-win__dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .fl-win__bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+  }
+
+  .fl-win__bar--short {
+    width: 62%;
+  }
+
+  .fl-win__bar--on {
+    height: 18px;
+    margin-inline: -6px;
+    border-radius: 6px;
+    background: var(--hover-fill-strong);
+  }
+
+  .fl-win__main {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px 16px 22px;
+  }
+
+  .fl-win__title {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .fl-win__section {
+    margin-top: 6px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .fl-win__group {
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--ground);
+  }
+
+  .fl-win__ghost {
+    width: 70%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+  }
+
+  .fl-win__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .fl-win__row img {
+    flex: none;
+    border-radius: 5px;
+  }
+
+  .fl-win__msg {
+    flex: 1 1 120px;
+    min-width: 0;
+    color: var(--ink);
+  }
+
+  .fl-win__btn {
+    position: relative;
+    margin-left: auto;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    white-space: nowrap;
+    /* The one control to look for wears the focus ring */
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .fl-cursor {
+    position: absolute;
+    right: -8px;
+    bottom: -16px;
+    width: 14px;
+    height: 20px;
+    fill: var(--light-ink);
+    stroke: var(--dark-ink);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .fl-finder {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .fl-finder__file {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--dark-ink);
+    font-size: 0.8125rem;
+  }
+
+  .fl-finder__file img {
+    border-radius: 10px;
+  }
+
+  .fl-menu {
+    display: grid;
+    min-width: 168px;
+    margin-top: 28px;
+    padding: 5px;
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: var(--shadow-popover);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .fl-menu__item {
+    position: relative;
+    padding: 3px 10px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+
+  .fl-menu__item.is-on {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .fl-menu__sep {
+    height: 1px;
+    margin: 4px 10px;
+    background: var(--line);
+  }
+
+  /* ---- Optional xattr ------------------------------------------------------------------- */
+
+  .fl-xattr {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-4) var(--space-6);
+    align-items: center;
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+    border-top: 1px dotted var(--ink-2);
+  }
+
+  .fl-xattr__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .fl-xattr__title strong {
+    font-weight: 600;
+  }
+
+  .fl-chip {
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .fl-xattr__body {
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 899.98px) {
+    .fl-panel,
+    .fl-xattr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 599.98px) {
+    .fl-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .fl-tabs__option {
+      text-align: center;
+    }
+  }
+</style>

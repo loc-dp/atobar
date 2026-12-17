@@ -1,0 +1,120 @@
+---
+import Shot from '../Shot.astro';
+import Text from '../Text.astro';
+import { t, type Locale } from '../../i18n';
+import ExtraBody from './ExtraBody.astro';
+import { DEFAULT_ITEM, MENUBAR_ITEMS } from './menubar-items';
+import SystemMenus from './SystemMenus.astro';
+import './desktop.css';
+
+interface Props {
+  locale: Locale;
+  /** Prefix for element ids, so the desktop can appear more than once on a page. */
+  id?: string;
+}
+
+const { locale, id = 'desktop' } = Astro.props;
+
+const items = MENUBAR_ITEMS.map((item, index) => ({
+  ...item,
+  index,
+  tabId: `${id}-tab-${item.id}`,
+  panelId: `${id}-panel-${item.id}`,
+  selected: item.id === DEFAULT_ITEM,
+  // Menu extras settle right to left, from the clock outwards.
+  order: MENUBAR_ITEMS.length - 1 - index,
+}));
+const describedBy = `${id}-about`;
+---
+
+<div class="ld" data-desktop data-locale={locale} data-open="true">
+  <p class="visually-hidden" id={describedBy}><Text text={t(locale, 'hero.demoDescription')} /></p>
+  <div class="ld-frame">
+    <span class="ld-cross ld-cross--tl" aria-hidden="true"></span>
+    <span class="ld-cross ld-cross--tr" aria-hidden="true"></span>
+    <span class="ld-cross ld-cross--bl" aria-hidden="true"></span>
+    <span class="ld-cross ld-cross--br" aria-hidden="true"></span>
+    <div class="ld-screen" data-screen>
+      <div class="ld-menubar mac-bar" data-menubar>
+        <SystemMenus locale={locale} />
+        <div
+          class="ld-extras"
+          role="tablist"
+          aria-label={t(locale, 'desktop.menubarLabel')}
+          aria-describedby={describedBy}
+          data-extras
+        >
+          {
+            items.map((item) => (
+              <button
+                type="button"
+                role="tab"
+                class={`ld-item ld-item--${item.id}`}
+                id={item.tabId}
+                aria-controls={item.panelId}
+                aria-selected={item.selected ? 'true' : 'false'}
+                tabindex={item.selected ? 0 : -1}
+                style={`--order: ${item.order}`}
+              >
+                <span class="visually-hidden">{t(locale, `desktop.item.${item.id}`)}</span>
+                <ExtraBody item={item} locale={locale} />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="ld-popover mac-material" data-popover>
+        {
+          items.map((item) => (
+            <div
+              class="ld-panel"
+              role="tabpanel"
+              id={item.panelId}
+              aria-labelledby={item.tabId}
+              tabindex="0"
+              hidden={!item.selected}
+              data-panel={item.id}
+            >
+              {/* Light is eager (it is the LCP image under Lighthouse); the dark copy is lazy, and
+                  HeroShotPreload starts whichever matches the visitor's scheme from the head. */}
+              <Shot
+                name={item.shot}
+                locale={locale}
+                themeOverride="light"
+                priority={item.selected}
+                class="ld-shot ld-shot--light"
+              />
+              <Shot name={item.shot} locale={locale} themeOverride="dark" class="ld-shot ld-shot--dark" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="ld-caption" data-desktop-caption>
+    <p class="ld-caption__text">
+      <span class="ld-live" aria-hidden="true"></span>
+      <span>{t(locale, 'hero.demoLabel')}</span>
+      <span class="ld-caption__hint">{t(locale, 'hero.demoHint')}</span>
+    </p>
+    <fieldset class="ld-theme" data-theme-switch hidden>
+      <legend class="visually-hidden">{t(locale, 'hero.themeLabel')}</legend>
+      <label class="ld-theme__option">
+        <input type="radio" name={`${id}-theme`} value="light" />
+        <span>{t(locale, 'hero.themeLight')}</span>
+      </label>
+      <label class="ld-theme__option">
+        <input type="radio" name={`${id}-theme`} value="dark" />
+        <span>{t(locale, 'hero.themeDark')}</span>
+      </label>
+    </fieldset>
+  </div>
+</div>
+
+<script>
+  import { initDesktop } from './desktop';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-desktop]')) initDesktop(root);
+</script>

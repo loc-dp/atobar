@@ -1,0 +1,498 @@
+{
+  "meta": {
+    "title": "AtoBar: a menu bar system monitor for macOS",
+    "description": "A free, open source system monitor for the macOS menu bar: CPU, GPU, memory, disks, network, sensors, power, time and weather, each with a detailed popover."
+  },
+  "alt": {
+    "menubar-all": "The menu bar with every module on: CPU, GPU, memory, disk, network speed, temperature, battery, weather and clock.",
+    "menubar-compact": "A compact menu bar showing CPU core bars, memory and disk rings, and temperature.",
+    "menubar-variants": "Other menu bar styles: disk ring, memory in percent and GB, SSD temperature, battery time, watts and limit, and weather.",
+    "menubar-themes": "The same menu bar stats in six graph colours: orange, blue, green, purple, pink and grey.",
+    "popover-cpu": "CPU popover with a live usage graph, user and system split, cluster frequencies, per-core bars and load average.",
+    "popover-gpu": "GPU popover with a utilization graph, clock speed, power draw, frame rate and graphics memory in use.",
+    "popover-memory": "Memory popover with how memory is used, a pressure graph and the processes using the most.",
+    "popover-disks": "Disks popover with live read and write graphs, the busiest apps by disk activity and free space per volume.",
+    "popover-network": "Network popover with download and upload graphs, a latency chart and Wi-Fi signal details.",
+    "popover-sensors": "Sensors popover with a CPU temperature gauge, fan mode switcher, live fan speeds and temperature history.",
+    "popover-power": "Battery popover with charge level, a Charging card with its limit slider, power flow, a charge chart and health.",
+    "popover-time": "Time popover with a calendar, sunrise and sunset, world clocks and upcoming events.",
+    "popover-weather": "Weather popover with current conditions, an hourly forecast and a five-day outlook.",
+    "popover-cpu-processes": "CPU popover scrolled to the top processes by CPU use, each with its own small graph.",
+    "popover-network-ports": "Network popover scrolled to connection status, listening ports with stop buttons and the busiest apps by traffic.",
+    "popover-sensors-fans": "Sensors popover scrolled to the fan modes, speed of each fan and the fan speed and temperature histories.",
+    "popover-power-devices": "Battery popover scrolled to the charge chart, battery health, system power draw and Bluetooth accessory batteries.",
+    "history-cpu-1h": "CPU usage history for the past hour, picked with the time range switcher.",
+    "history-cpu-24h": "CPU usage history for the past 24 hours, picked with the time range switcher.",
+    "history-cpu-7d": "CPU usage history for the past 7 days, picked with the time range switcher.",
+    "history-cpu-30d": "CPU usage history for the past 30 days, picked with the time range switcher.",
+    "popover-power-24h": "Battery popover with the Charging card above a 24-hour charge chart that draws the charge limit as a dashed line.",
+    "hud-grid": "Floating HUD in a wide row: CPU, GPU, memory, temperature, network and power, each with a small trend line.",
+    "hud-list": "Floating HUD as a compact list of CPU, GPU, memory, temperature, network and power with trend lines.",
+    "fan-curve-editor": "Fan curve editor: a graph of fan speed against temperature with draggable points and a slider for each step.",
+    "settings-general": "General settings: open at login, update interval, language, one combined menu bar item and the floating HUD.",
+    "settings-menubar": "Menu Bar settings with a live preview and a list of modules to switch on, reorder and style.",
+    "settings-appearance": "Appearance settings with a live preview, a choice of graph colours, and text weight and size.",
+    "settings-sensors": "Sensors & Fans settings: sensor groups, fan helper status, fan speeds and a button that returns the fans to automatic.",
+    "settings-battery": "Battery settings: Battery control on, charge limit, what happens at the limit, heat protection and automation.",
+    "settings-alerts": "Alerts & Rules settings: send a notification or run a fan curve when a reading stays past a threshold.",
+    "settings-about": "About pane with the app version, a privacy note and details of the Mac it runs on.",
+    "setup-0": "First-run welcome window: live stats in the menu bar, details on click, and a note on privacy.",
+    "setup-1": "Setup step for choosing menu bar modules, with a live preview of the bar.",
+    "setup-2": "Setup step with a few options: open at login, one combined menu bar item and fan control status.",
+    "setup-3": "Final setup step with a checkmark and tips: click a stat, Command-drag to move, open Settings."
+  },
+  "lang": {
+    "self": "English"
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "label": "Main",
+    "home": "AtoBar home",
+    "features": "Features",
+    "install": "Install",
+    "faq": "FAQ",
+    "githubLabel": "AtoBar on GitHub",
+    "download": "Download"
+  },
+  "hero": {
+    "title": "Your whole Mac, live in the menu bar.",
+    "subhead": "A free, open source system monitor for macOS. Every menu bar item opens a detailed popover.",
+    "download": "Download for Mac",
+    "github": "View on GitHub",
+    "trust": "Free · GPLv3 · macOS 13.5+ · Apple silicon",
+    "notarized": "Not notarized by Apple.",
+    "notarizedLink": "See how to open it the first time",
+    "released": "Released {date}",
+    "demoLabel": "Demo readings",
+    "demoHint": "Click an item to open its popover",
+    "demoDescription": "Interactive demo of the AtoBar menu bar with simulated readings. Choose an item to see the popover it opens in the app.",
+    "themeLabel": "Demo appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "desktop": {
+    "menubarLabel": "AtoBar menu bar items",
+    "menu": {
+      "file": "File",
+      "edit": "Edit",
+      "view": "View",
+      "go": "Go",
+      "window": "Window",
+      "help": "Help"
+    },
+    "item": {
+      "cpu": "CPU",
+      "gpu": "GPU",
+      "memory": "Memory",
+      "disks": "Disks",
+      "network": "Network",
+      "sensors": "Sensors",
+      "power": "Battery",
+      "weather": "Weather",
+      "time": "Clock and calendar"
+    }
+  },
+  "tour": {
+    "title": "One menu bar, every detail.",
+    "intro": "Each item in the menu bar opens a popover with the detail behind its number. Here is what you will find.",
+    "railLabel": "Tour steps",
+    "stepLabel": "Step {n} of {total}: {title}",
+    "demo": "Demo readings",
+    "demoNote": "Every number in these screenshots is simulated.",
+    "optional": "Optional",
+    "optionalLink": "Needs the AtoBar helper",
+    "optionalLinkPartly": "Partly needs the AtoBar helper",
+    "optionalHint": "Fan control and some battery actions use a small helper bundled inside AtoBar. Enable it in one click in the app — no Terminal needed.",
+    "rangeLabel": "History range",
+    "range": {
+      "1h": "Past hour",
+      "24h": "Past 24 hours",
+      "7d": "Past 7 days",
+      "30d": "Past 30 days"
+    },
+    "processes": {
+      "title": "See what's using your Mac.",
+      "body": "Top processes, grouped by app, each with its own live graph. Search by name, then quit or force quit from the popover.",
+      "fact1": "Grouped by app",
+      "fact2": "Search by name",
+      "fact3": "Quit or force quit",
+      "chip": "Grouped by app"
+    },
+    "ports": {
+      "title": "Know what's listening, and why.",
+      "body": "Listening ports show the project or container behind them, when there is one. Stop a forgotten dev server right from the popover.",
+      "fact1": "Project or container behind it",
+      "fact2": "Docker Desktop, OrbStack, Colima",
+      "fact3": "Stop a port's process",
+      "chip": "The project behind it"
+    },
+    "history": {
+      "title": "History that goes back 30 days.",
+      "body": "History stays on your Mac. Switch from the last minute to the last 30 days, or export it as CSV.",
+      "fact1": "From 1 minute to 30 days",
+      "fact2": "Stored only on your Mac",
+      "fact3": "Export to CSV",
+      "chip": "Pick a range"
+    },
+    "sensors": {
+      "title": "Temperatures, fans and your own curve.",
+      "body": "Read temperatures and fan speeds with nothing to install. Enable the bundled helper in one click to pick a preset, set speeds by hand or draw a fan curve.",
+      "fact1": "Reading needs no helper",
+      "fact2": "Presets, manual speeds, curves",
+      "fact3": "Fans go back to automatic on quit",
+      "chip": "Fan presets"
+    },
+    "power": {
+      "title": "Battery health, power draw and accessories.",
+      "body": "Charge, time left and battery health, plus how many watts your Mac draws right now. Bluetooth accessories show their battery too.",
+      "fact1": "Capacity and cycle count",
+      "fact2": "Live power flow in watts",
+      "fact3": "Bluetooth accessory batteries",
+      "chip": "Bluetooth batteries"
+    },
+    "battery": {
+      "title": "A charge limit, if you want one.",
+      "body": "Optional, and off until you turn it on in Settings › Battery. Hold the battery at the limit macOS offers, let it drop first with Sailing, or run on the charger. Top Up, discharge, calibration, heat protection, the MagSafe light, schedules and `atobar://` links are there too.",
+      "fact1": "Off until you turn it on",
+      "fact2": "Limit, Sailing, Run on the charger",
+      "fact3": "Discharge and calibration need the helper",
+      "chip": "The limit macOS offers"
+    },
+    "time": {
+      "title": "Calendar, world clocks and weather.",
+      "body": "Behind the clock: a calendar, upcoming events, sunrise and sunset, and world clocks. The forecast is one item over.",
+      "fact1": "Upcoming events",
+      "fact2": "World clocks",
+      "fact3": "Forecast from Open-Meteo",
+      "chip": "Month at a glance"
+    },
+    "hud": {
+      "title": "A floating HUD, always in view.",
+      "body": "Keep the numbers you choose in a small panel above every window. Handy while you game, build or render.",
+      "fact1": "Stays on top",
+      "fact2": "A row or a list",
+      "fact3": "You pick the metrics",
+      "chip": "Above every window"
+    },
+    "rules": {
+      "title": "Rules that act for you.",
+      "body": "Show a notification, open a menu or, with the bundled helper, run a fan curve when a condition holds, like CPU staying high.",
+      "fact1": "CPU, temperature, battery, free space",
+      "fact2": "Network changes and hotkeys",
+      "fact3": "Fan curves need the helper",
+      "chip": "Then run a fan curve"
+    }
+  },
+  "customize": {
+    "title": "Make it yours.",
+    "intro": "Choose which modules show, how each one looks and the colour of the graphs. Settings shows a live preview as you go.",
+    "demo": "Demo readings",
+    "styleLabel": "Menu bar style",
+    "style": {
+      "all": "Every module",
+      "compact": "Combined",
+      "variants": "More readings"
+    },
+    "styleNote": {
+      "all": "Each module is its own item, with its own popover.",
+      "compact": "Your chosen modules, packed into one menu bar item.",
+      "variants": "Disk in percent, memory in gigabytes, SSD temperature, battery time left and weather."
+    },
+    "colourLabel": "Graph colour",
+    "colour": {
+      "ato": "Ato",
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "pink": "Pink",
+      "mono": "Mono"
+    },
+    "colourDefault": "{name}, the default",
+    "colourNote": "Six of the 13 preset colours. You can also pick any colour of your own.",
+    "previewLabel": "Combined item in the chosen colour",
+    "paneLabel": "Settings pane",
+    "pane": {
+      "menubar": "Menu Bar",
+      "appearance": "Appearance"
+    },
+    "paneHint": "Choose Menu Bar or Appearance in the window's sidebar.",
+    "settingsNote": "Turn modules on, reorder them and pick a style in Menu Bar. Combining them into one item is in General; colour, text weight and size are in Appearance."
+  },
+  "privacy": {
+    "title": "Private by design.",
+    "intro": "Every host AtoBar contacts, when it does, and what it sends.",
+    "s1": {
+      "title": "It stays on your Mac.",
+      "body": "Settings and history are stored locally. History and most settings live in this folder:"
+    },
+    "s2": {
+      "title": "No account, analytics or telemetry.",
+      "body": "Nothing to sign up for, and nothing that reports how you use the app."
+    },
+    "s3": {
+      "title": "Open source, so you can check.",
+      "body": "Every line is on GitHub under the GNU GPLv3 license. Read what AtoBar does instead of taking our word for it."
+    },
+    "tableTitle": "What AtoBar connects to",
+    "hostsCount": "{n} hosts",
+    "colHost": "Host",
+    "colWhen": "When",
+    "colSent": "What is sent",
+    "hosts": {
+      "forecast": {
+        "when": "Weather module is on",
+        "sent": "The coordinates of your location or chosen city"
+      },
+      "geocoding": {
+        "when": "You search for a city",
+        "sent": "The text you typed"
+      },
+      "appleGeocoding": {
+        "label": "Place names, from",
+        "when": "Weather uses your current location",
+        "sent": "Your coordinates, to name the place"
+      },
+      "ipify": {
+        "when": "Only if you turn on “public IP” (off by default)",
+        "sent": "A plain request; the reply is your public IP"
+      },
+      "github": {
+        "when": "You check for updates, or turn on the weekly check",
+        "sent": "A request for the latest AtoBar release"
+      },
+      "ping": {
+        "label": "Ping host, by default",
+        "when": "Network module measures latency",
+        "sent": "ICMP ping; you can change the host in Settings"
+      }
+    },
+    "docker": "Container details come from the local Docker socket and never leave your Mac.",
+    "security": "Read SECURITY.md",
+    "readme": "The same list in the README"
+  },
+  "compare": {
+    "title": "How it compares.",
+    "intro": "AtoBar next to the tools Mac users already know. Facts about the other apps come from their own pages.",
+    "caption": "Features of AtoBar, Activity Monitor, Stats and iStat Menus",
+    "feature": "Feature",
+    "row": {
+      "price": {
+        "label": "Price",
+        "sub": "What it costs to use"
+      },
+      "menuBar": {
+        "label": "In the menu bar",
+        "sub": "Live readings at a glance"
+      },
+      "sensors": {
+        "label": "Temperatures and fans",
+        "sub": "Read from the hardware sensors"
+      },
+      "fanControl": {
+        "label": "Fan control",
+        "sub": "Set fan speeds yourself"
+      },
+      "timeWeather": {
+        "label": "Clock, calendar and weather",
+        "sub": "Opened from the menu bar"
+      },
+      "macos": {
+        "label": "Runs on",
+        "sub": "Oldest supported macOS"
+      }
+    },
+    "mark": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "cell": {
+      "freeGpl": "Free, GPLv3",
+      "freeMit": "Free, MIT",
+      "builtIn": "Built into macOS",
+      "paidTrial": "Paid, 14-day trial",
+      "withHelper": "Optional, one-click helper",
+      "legacy": "Legacy, not maintained",
+      "clockCalendar": "Clock and calendar",
+      "weatherSixMonths": "Yes, 6 months of weather included",
+      "macos135": "macOS 13.5+",
+      "macos12": "macOS 12+",
+      "included": "Included with your Mac",
+      "noDockWindow": "No, a Dock icon or CPU window"
+    },
+    "asOf": "Checked",
+    "sources": "Sources",
+    "src": {
+      "amGuide": "Activity Monitor User Guide",
+      "amCpu": "View CPU activity",
+      "macHelp": "Mac User Guide: apps included on your Mac",
+      "statsSite": "mac-stats.com",
+      "statsRepo": "exelban/stats on GitHub",
+      "istat": "bjango.com: iStat Menus"
+    }
+  },
+  "install": {
+    "title": "Install in three steps.",
+    "intro": "Download, check, drag. Then allow AtoBar once, because it is not notarized by Apple.",
+    "step1": {
+      "title": "Download",
+      "body": "Get AtoBar.dmg and SHA256SUMS.txt from GitHub Releases. Only download AtoBar from there.",
+      "download": "Download AtoBar.dmg",
+      "releases": "Open GitHub Releases"
+    },
+    "step2": {
+      "title": "Check the download",
+      "body": "In the folder with both files, run this in Terminal. It should print AtoBar.dmg: OK.",
+      "expected": "Expected SHA-256 for v{version}",
+      "window": "Downloads — zsh"
+    },
+    "step3": {
+      "title": "Drag to Applications",
+      "body": "Open the DMG and drag AtoBar to the Applications folder.",
+      "illustration": "Illustration: the AtoBar icon, an arrow, and the Applications folder.",
+      "folder": "Applications"
+    },
+    "intel": "Intel Mac? The download is for Apple silicon, and Intel is untested.",
+    "intelLink": "Build from source"
+  },
+  "firstLaunch": {
+    "title": "First launch",
+    "intro": "macOS warns that it cannot verify AtoBar. That is expected, and you only need to allow it once.",
+    "tabsLabel": "Your macOS version",
+    "tab15": "macOS 15 and later",
+    "tab14": "macOS 14 and earlier",
+    "s15": {
+      "1": "Open AtoBar, then click Done (or OK) on the warning.",
+      "2": "Open System Settings › Privacy & Security and scroll down to Security.",
+      "3": "Click Open Anyway next to the AtoBar message.",
+      "4": "Confirm with your password or Touch ID."
+    },
+    "s14": {
+      "1": "In Applications, right-click AtoBar and choose Open.",
+      "2": "Or follow the System Settings steps, which work here too.",
+      "note": "On macOS 15 and later, the right-click shortcut no longer works."
+    },
+    "pane": {
+      "title": "Privacy & Security",
+      "section": "Security",
+      "blocked": "“AtoBar” was blocked to protect your Mac.",
+      "openAnyway": "Open Anyway",
+      "alt": "Illustration, not a screenshot: the Security section of Privacy & Security, with Open Anyway next to the AtoBar message."
+    },
+    "optional": "Optional",
+    "xattrTitle": "Prefer the Terminal?",
+    "xattrBody": "This removes the download quarantine from AtoBar only. Run it only after the checksum matches: it skips the macOS download check for this app.",
+    "menu": {
+      "open": "Open",
+      "getInfo": "Get Info",
+      "trash": "Move to Trash",
+      "alt": "Illustration, not a screenshot: the shortcut menu for AtoBar in Applications, with Open highlighted."
+    },
+    "panel15": "Steps for macOS 15 and later",
+    "panel14": "Steps for macOS 14 and earlier"
+  },
+  "copy": {
+    "copied": "Copied",
+    "checksum": "Copy checksum command",
+    "xattr": "Copy xattr command",
+    "helper": "Copy AtoBar helper uninstall command",
+    "folder": "Copy folder path",
+    "defaults": "Copy defaults command"
+  },
+  "openSource": {
+    "title": "Read every line.",
+    "body": "AtoBar is free and GPLv3 licensed. All of its code is on GitHub: read it, build it yourself or send a fix.",
+    "github": "View on GitHub",
+    "support": "Support AtoBar",
+    "vietqr": "Support via VietQR",
+    "download": "Download for Mac",
+    "demo": "Demo readings",
+    "factsLabel": "Project facts",
+    "fact": {
+      "version": "Latest version",
+      "date": "Released",
+      "downloads": "Downloads",
+      "languages": "Languages",
+      "license": "License"
+    }
+  },
+  "faq": {
+    "title": "Questions, answered.",
+    "intro": "Short answers here. The README has the long ones.",
+    "issue": "Still stuck? Open an issue",
+    "q1": {
+      "q": "Why does macOS warn me when I open AtoBar?",
+      "a": "AtoBar is signed ad-hoc and not notarized by Apple, so macOS cannot verify who made it. You allow it once in System Settings › Privacy & Security, as First launch shows above."
+    },
+    "q2": {
+      "q": "Why isn't AtoBar notarized?",
+      "a": "Notarization needs a paid Apple Developer account, and this free project doesn't have one. The builds are signed ad-hoc instead."
+    },
+    "q3": {
+      "q": "Is AtoBar safe to open?",
+      "a": "You don't have to take our word for it. The source is public, and every release comes with SHA256SUMS.txt. If your DMG doesn't match it, don't open it. Only download AtoBar from GitHub Releases."
+    },
+    "q4": {
+      "q": "Which Macs and macOS versions does it support?",
+      "a": "macOS 13.5 or later. The download is built for Apple silicon. On an Intel Mac you can build AtoBar from source, but Intel is untested."
+    },
+    "q5": {
+      "q": "Will AtoBar slow my Mac down?",
+      "a": "On one test Mac ({machine}, macOS {macos}), AtoBar averaged {idle}% CPU with no popover open and {open}% with the CPU popover open, using about {memory} MB of memory (measured {date}). Your numbers will differ. A longer update interval in Settings › General uses a little less energy.",
+      "aIdle": "On one test Mac ({machine}, macOS {macos}), AtoBar averaged {idle}% CPU with no popover open, using about {memory} MB of memory (measured {date}). Your numbers will differ. A longer update interval in Settings › General uses a little less energy.",
+      "aNoData": "AtoBar is a native app that updates once a second by default. A longer update interval in Settings › General uses a little less energy."
+    },
+    "q6": {
+      "q": "What data leaves my Mac?",
+      "a": "AtoBar contacts only the {n} hosts listed under Private by design, and only for the features named there. There is no account, no analytics and no telemetry. Settings and history stay on your Mac."
+    },
+    "q7": {
+      "q": "Is fan control safe, and how do I remove it?",
+      "a": "Fan control is optional and stays off until you enable the small helper bundled inside AtoBar (one click in Settings › Sensors & Fans, the Sensors popover, or Setup — macOS asks for your password once, no Terminal needed). For the fans the helper accepts only three commands (`status`, `set` and `auto`) and keeps every speed within the fan's own minimum and maximum. `SECURITY.md` on GitHub lists every command it accepts. AtoBar puts the fans back on automatic when it quits. Forcing fans too low can let your Mac run hot, so use it at your own risk. To remove it, click Remove Helper… in Settings › Sensors & Fans — or, if you built from source, run this in Terminal:",
+      "link": "Fan control in the README"
+    },
+    "q8": {
+      "q": "How do I update?",
+      "a": "In Settings › About, check GitHub for a newer release by hand, or turn on the weekly check. AtoBar only tells you a new version exists and links to its release page. It never downloads or installs anything itself."
+    },
+    "q9": {
+      "q": "How do I uninstall AtoBar?",
+      "a": "Then quit AtoBar and delete it from Applications. To remove history and most settings, delete this folder:",
+      "folderNote": "Paste this path into Finder › Go › Go to Folder (⇧⌘G). It has a space in it, so Terminal will not take it as typed.",
+      "defaults": "Then clear the rest of its preferences (language, menu bar positions and chart range) in Terminal:",
+      "helper": "If you use battery control, first turn Battery control off in Settings › Battery, which puts the original charge limit back. Then, if you installed the AtoBar helper, click Remove Helper… in Settings › Sensors & Fans."
+    },
+    "q10": {
+      "q": "Can I help translate?",
+      "a": "Yes, please. AtoBar is in English and Vietnamese today. Each language lives in one Localizable.strings file, with the English text as the key. Open an issue or a pull request on GitHub.",
+      "link": "Languages in the README"
+    },
+    "q11": {
+      "q": "Can AtoBar limit charging?",
+      "a": "Yes. Battery control is optional and stays off until you turn it on in Settings › Battery. On most Macs it uses the charge limit that macOS already has: you pick a limit (normally 80 to 100%), setting it needs no helper, and macOS keeps holding it after AtoBar quits. Run on the charger holds the battery where it is, or at the next level macOS offers above it, so a Mac at a desk runs from the charger and not the battery; it replaces the limit and Sailing while it is on, and only helps while the Mac is plugged in and under the adapter's wattage. Discharge, calibration and the MagSafe light need the AtoBar helper. Calibration takes about 8 hours and costs at least one full battery cycle, and discharging while the charger is connected warms the battery. A Mac without that limit may be offered direct control.",
+      "links": "Schedules and `atobar://` control links are there too, and Shortcuts can run the links with its Open URLs action. Control links are off by default, because any web page can open a link. With them on, a page can change the limit, Sailing or the light without asking. It can never turn battery control on, and a discharge or calibration link always asks first.",
+      "link": "Battery control in the README"
+    }
+  },
+  "footer": {
+    "tagline": "A native menu bar system monitor for macOS.",
+    "product": "Product",
+    "source": "Source",
+    "ecosystem": "Ato Lab",
+    "atodeck": "AtoDeck",
+    "language": "Language",
+    "repo": "Repository",
+    "releases": "Releases",
+    "issues": "Issues",
+    "license": "License",
+    "security": "Security",
+    "support": "Support AtoBar",
+    "vietqr": "Support via VietQR",
+    "notAffiliated": "Not affiliated with Apple. iStat Menus, Stats and other product names are trademarks of their respective owners.",
+    "copyright": "© 2026 Ato Lab · GPLv3"
+  },
+  "langSuggest": {
+    "text": "This page is also in Vietnamese.",
+    "link": "Read it in Vietnamese",
+    "close": "Close"
+  }
+}

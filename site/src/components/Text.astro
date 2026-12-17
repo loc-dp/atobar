@@ -1,0 +1,23 @@
+---
+/**
+ * A translated string as text, with the brand, OS and file names it mentions wrapped in
+ * translate="no", so a browser translating the page leaves them as they are. The wrapper span
+ * keeps the string a single flex item inside buttons and table cells.
+ */
+import { untranslatedSegments } from '../i18n';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const parts = untranslatedSegments(text);
+---
+
+{
+  parts.some((part) => part.keep) ? (
+    <span>{parts.map((part) => (part.keep ? <span translate="no">{part.text}</span> : part.text))}</span>
+  ) : (
+    text
+  )
+}

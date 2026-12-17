@@ -1,0 +1,270 @@
+---
+/**
+ * Section 8, the open source band: the page's one always-dark moment (pinned dark tokens on both
+ * schemes). Only facts known at build time: version, date and download count come from the
+ * release and are left out when it is missing; languages (2) and the licence are fixed facts.
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import { downloadHref, getRelease, REPO_URL } from '../lib/release';
+import Shot from './Shot.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const release = await getRelease();
+const download = downloadHref(release);
+const SUPPORT_URL = 'https://ko-fi.com/locdp';
+// A bank QR only helps readers in Vietnam, so it is shown on the Vietnamese page only.
+const VIETQR_URL = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/vietqr.png`;
+const intlLocale = locale === 'vi' ? 'vi-VN' : 'en-GB';
+
+const facts: Array<{ value: string; label: string; key: string }> = [];
+if (release) {
+  facts.push({ key: 'version', value: `v${release.version}`, label: t(locale, 'openSource.fact.version') });
+  const published = release.date ? new Date(release.date) : null;
+  if (published && !Number.isNaN(published.getTime())) {
+    facts.push({
+      key: 'date',
+      value: new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric' }).format(published),
+      label: t(locale, 'openSource.fact.date'),
+    });
+  }
+  if (release.downloadCount !== null) {
+    facts.push({
+      key: 'downloads',
+      value: new Intl.NumberFormat(intlLocale).format(release.downloadCount),
+      label: t(locale, 'openSource.fact.downloads'),
+    });
+  }
+}
+facts.push({ key: 'languages', value: '2', label: t(locale, 'openSource.fact.languages') });
+facts.push({ key: 'license', value: 'GPLv3', label: t(locale, 'openSource.fact.license') });
+---
+
+<section class="oss" id="open-source" aria-labelledby="oss-title">
+  <div class="container">
+    <div class="oss-band">
+      <div class="oss-band__copy">
+        <h2 id="oss-title">{t(locale, 'openSource.title')}</h2>
+        <p class="oss-band__body"><Text text={t(locale, 'openSource.body')} /></p>
+        <div class="oss-band__ctas">
+          <a class="btn oss-band__ghost" href={REPO_URL}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              ></path>
+            </svg>
+            {t(locale, 'openSource.github')}
+          </a>
+          <a class="btn btn--primary" href={download}>{t(locale, 'openSource.download')}</a>
+          <a class="btn oss-band__ghost" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+            {t(locale, 'openSource.support')}
+          </a>
+          {
+            locale === 'vi' && (
+              <a class="btn oss-band__ghost" href={VIETQR_URL} target="_blank" rel="noopener noreferrer">
+                {t(locale, 'openSource.vietqr')}
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <figure class="oss-band__shot">
+        <Shot name="popover-cpu" locale={locale} themeOverride="dark" class="oss-pop mac-material mat-dark" />
+        <figcaption class="oss-band__demo">
+          <span aria-hidden="true"></span>{t(locale, 'openSource.demo')}
+        </figcaption>
+      </figure>
+
+      <dl class="oss-facts" aria-label={t(locale, 'openSource.factsLabel')}>
+        {
+          facts.map((f) => (
+            <div class="oss-fact" data-fact={f.key}>
+              <dt>{f.label}</dt>
+              <dd class="tnum" translate="no">
+                {f.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oss {
+    padding-block: var(--section-pad);
+  }
+
+  .oss-band {
+    --ink: var(--dark-ink);
+    --ink-2: var(--dark-ink-2);
+    --line: var(--dark-line);
+    --focus-ring: var(--accent);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--space-7);
+    overflow: hidden;
+    padding: clamp(var(--space-6), 5vw, var(--space-9)) clamp(var(--space-5), 5vw, var(--space-9)) 0;
+    border: 1px solid var(--dark-line);
+    border-radius: 16px;
+    background: var(--dark-ground);
+    color: var(--ink);
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .oss-band {
+      background: var(--dark-surface);
+    }
+  }
+
+  .oss-band__copy {
+    align-self: center;
+    padding-bottom: var(--space-7);
+  }
+
+  .oss-band h2 {
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+    padding-block: 0.04em;
+  }
+
+  .oss-band__body {
+    max-width: 42ch;
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .oss-band__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .oss-band__ghost {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark-ink) 30%, transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .oss-band__ghost:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+  }
+
+  /* The real popover rises out of the band's bottom edge */
+  .oss-band__shot {
+    position: relative;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: start;
+    justify-self: center;
+    width: min(340px, 100%);
+    height: 100%;
+    margin: 0;
+  }
+
+  /* Out of flow: the band's height comes from the copy and facts, the popover is cut by its edge */
+  .oss-band__shot :global(.oss-pop) {
+    position: absolute;
+    top: var(--space-2);
+    left: 0;
+    width: 100%;
+    display: block;
+    /* Corner, edge and shadow: .mac-material (always dark here, on the dark band) */
+  }
+
+  .oss-band__demo {
+    position: absolute;
+    top: var(--space-3);
+    right: calc(100% + var(--space-4));
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .oss-band__demo span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .oss-facts {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding-block: var(--space-6) clamp(var(--space-6), 5vw, var(--space-8));
+    border-top: 1px solid var(--line);
+  }
+
+  .oss-fact {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+  }
+
+  .oss-fact dt {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .oss-fact dd {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  @media (max-width: 899.98px) {
+    .oss-band {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--space-6);
+    }
+
+    .oss-band__copy {
+      padding-bottom: var(--space-6);
+    }
+
+    .oss-facts {
+      grid-row: 2;
+      grid-column: 1;
+    }
+
+    .oss-band__shot {
+      grid-row: 3;
+      grid-column: 1;
+      height: 320px;
+    }
+
+    .oss-band__shot :global(.oss-pop) {
+      top: calc(1.4em + var(--space-3));
+    }
+
+    .oss-band__demo {
+      top: 0;
+      right: auto;
+      left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+import { t, type Locale } from '../i18n';
+import { shotKind, shotSources, type ShotFiles, type ShotName } from '../lib/shots';
+
+interface Props {
+  name: ShotName;
+  locale: Locale;
+  /** Overrides the translated `alt.<name>` text. */
+  alt?: string;
+  /** Above-the-fold image: eager, high fetch priority. */
+  priority?: boolean;
+  /** Pins one colour scheme and drops the `prefers-color-scheme` source. */
+  themeOverride?: 'light' | 'dark';
+  class?: string;
+}
+
+const { name, locale, alt, priority = false, themeOverride, class: className } = Astro.props;
+const { light, dark, width, height } = shotSources(name, locale);
+
+// Both densities are the renderer's own lossless files, served as they are (re-encoding would
+// only cost quality): <name>@1x.webp for 1x screens, <name>.webp (@2x) for 2x. `src` is the 1x URL.
+const variants = ({ x1, x2 }: ShotFiles) => ({ src: x1.src, srcset: `${x1.src} 1x, ${x2.src} 2x` });
+
+const main = variants(themeOverride === 'dark' ? dark : light);
+const darkVariant = themeOverride ? undefined : variants(dark);
+---
+
+<picture class={className} data-kind={shotKind(name)} data-shot={name}>
+  {
+    darkVariant && (
+      <source
+        media="(prefers-color-scheme: dark)"
+        type="image/webp"
+        srcset={darkVariant.srcset}
+        width={width}
+        height={height}
+      />
+    )
+  }
+  <img
+    src={main.src}
+    srcset={main.srcset}
+    width={width}
+    height={height}
+    alt={alt ?? t(locale, `alt.${name}`)}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? undefined : 'async'}
+    fetchpriority={priority ? 'high' : undefined}
+  />
+</picture>

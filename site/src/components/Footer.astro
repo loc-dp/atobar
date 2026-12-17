@@ -1,0 +1,257 @@
+---
+/**
+ * Section 10, the footer: link columns, the legal line, then a giant wordmark cut by the page's
+ * bottom edge and an 8px strip of the hero wallpaper as the page's last pixels (a bookend).
+ */
+import { localePath, locales, t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import { downloadHref, getRelease, RELEASES_URL, REPO_URL } from '../lib/release';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const release = await getRelease();
+const download = downloadHref(release);
+const appIcon = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/favicon.png`;
+
+const product = [
+  { href: '#features', label: t(locale, 'nav.features') },
+  { href: '#install', label: t(locale, 'nav.install') },
+  { href: '#faq', label: t(locale, 'nav.faq') },
+  { href: download, label: t(locale, 'nav.download') },
+];
+const ATODECK_URL = 'https://atodeck.com';
+const SUPPORT_URL = 'https://ko-fi.com/locdp';
+const VIETQR_URL = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/vietqr.png`;
+const source = [
+  { href: REPO_URL, label: t(locale, 'footer.repo') },
+  { href: RELEASES_URL, label: t(locale, 'footer.releases') },
+  { href: `${REPO_URL}/issues`, label: t(locale, 'footer.issues') },
+  { href: `${REPO_URL}/blob/main/LICENSE`, label: t(locale, 'footer.license') },
+  { href: `${REPO_URL}/blob/main/SECURITY.md`, label: t(locale, 'footer.security') },
+];
+---
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <a class="foot__mark" href={localePath(locale)} aria-label={t(locale, 'nav.home')}>
+          <img src={appIcon} width="28" height="28" alt="" />
+          <span translate="no">AtoBar</span>
+        </a>
+        <p><Text text={t(locale, 'footer.tagline')} /></p>
+      </div>
+
+      <div class="foot__cols">
+        <div class="foot__col">
+          <h2>{t(locale, 'footer.product')}</h2>
+          <ul role="list">
+            {product.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </div>
+        <div class="foot__col">
+          <h2>{t(locale, 'footer.source')}</h2>
+          <ul role="list">
+            {source.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            <li>
+              <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t(locale, 'footer.support')}</a>
+            </li>
+            {
+              locale === 'vi' && (
+                <li>
+                  <a href={VIETQR_URL} target="_blank" rel="noopener noreferrer">{t(locale, 'footer.vietqr')}</a>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+        <div class="foot__col">
+          <h2 translate="no">{t(locale, 'footer.ecosystem')}</h2>
+          <ul role="list">
+            <li>
+              <a href={localePath(locale)} aria-current="page" translate="no">AtoBar</a>
+            </li>
+            <li>
+              <a href={ATODECK_URL} target="_blank" rel="noopener noreferrer" translate="no">
+                {t(locale, 'footer.atodeck')}
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="foot__col">
+          <h2>{t(locale, 'footer.language')}</h2>
+          <ul role="list">
+            {
+              locales.map((l) => (
+                <li>
+                  <a href={localePath(l)} hreflang={l} lang={l} aria-current={l === locale ? 'page' : undefined}>
+                    {t(l, 'lang.self')}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot__legal">
+      <p class="tnum">{t(locale, 'footer.copyright')}</p>
+      {release && <p class="mono foot__version">v{release.version}</p>}
+      <p>{t(locale, 'footer.notAffiliated')}</p>
+    </div>
+  </div>
+
+  <div class="foot__word" aria-hidden="true" translate="no" data-word="AtoBar"></div>
+  <div class="foot__strip" aria-hidden="true"></div>
+</footer>
+
+<style>
+  .foot {
+    padding-top: var(--space-9);
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .foot__top {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-7);
+  }
+
+  .foot__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .foot__mark img {
+    border-radius: 7px;
+  }
+
+  .foot__brand p {
+    max-width: 30ch;
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .foot__cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .foot__col h2 {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+
+  .foot__col ul {
+    display: grid;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .foot__col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--ink);
+    font-size: var(--step-small);
+    text-decoration: none;
+  }
+
+  .foot__col a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .foot__col a:hover {
+      color: var(--accent-text);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .foot__col a {
+      min-height: 44px;
+    }
+  }
+
+  .foot__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  /* The wordmark rises from the bottom edge: its baseline is cut. It is a watermark, pure
+     decoration, so it is drawn as generated content: contrast checkers measure real text only. */
+  .foot__word::before {
+    content: attr(data-word);
+  }
+
+  .foot__word {
+    height: 0.6em;
+    margin-top: var(--space-7);
+    overflow: hidden;
+    color: color-mix(in srgb, var(--line) 86%, var(--ink-2));
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 21vw, 19rem);
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    text-align: center;
+    user-select: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .foot__word {
+      color: color-mix(in srgb, var(--line) 88%, var(--ink-2));
+    }
+  }
+
+  .foot__strip {
+    height: 8px;
+    background-color: var(--wallpaper-base);
+    background-image: var(--ld-wallpaper);
+    background-size: 100% 600px;
+    background-position: center bottom;
+  }
+
+  @media (max-width: 899.98px) {
+    .foot__top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .foot__cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,137 @@
+/*
+ * Design tokens. Light values by default, dark under prefers-color-scheme.
+ * Colours are fixed by spec 5.5; do not add colours outside this list.
+ * The first :root block is light, the one inside the media query is dark
+ * (tests/contrast.test.ts reads both).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour: light */
+  --ground: #f5f5f3;
+  --surface: #ffffff;
+  --ink: #1b1b1a;
+  --ink-2: #5b5b57;
+  --line: #e2e1dc; /* decorative hairlines only, never the sole boundary of a control */
+  --accent: #ff5500; /* fills, focus and the active item only */
+  --accent-ink: #151515; /* text on orange, never white */
+  --accent-text: #c73e00; /* orange text and links */
+  --ok: #1b7a4b; /* status only */
+  --warn: #9a5a10;
+  --bad: #c23b2b;
+  --focus-ring: var(--accent-text); /* orange fill is only 2.94:1 on the light ground */
+
+  /* Scheme-pinned copies of the palette for a surface with its own light/dark switch (the live
+     desktop demo). Same values as the scheme tokens; tests/contrast.test.ts keeps them equal. */
+  --light-ink: #1b1b1a;
+  --light-ground: #f5f5f3;
+  --light-accent-text: #c73e00;
+  --light-ok: #1b7a4b;
+  --dark-ink: #f2f2f0;
+  --dark-surface: #1e1e1e;
+  --dark-ok: #3fbf7f;
+  /* ...and for the always-dark open source band */
+  --dark-ground: #151515;
+  --dark-ink-2: #a3a39e;
+  --dark-line: #2e2e2c;
+
+  /* The wallpaper's base colour: shows under the gradient while it paints, and behind the grain */
+  --wallpaper-base: #0b1b3f;
+
+  /* The app's own graph colour presets (SettingsKit ColorPreset.rgbHex), drawn only as the swatches
+     in "Make it yours". Content, not page palette: never use them for text, fills or status. */
+  --preset-ato: #ff5500;
+  --preset-blue: #0a84ff;
+  --preset-green: #30d158;
+  --preset-purple: #bf5af2;
+  --preset-pink: #ff375f;
+  --preset-mono: #e5e5ea;
+
+  /* Derived from the accent, not new colours */
+  --accent-tint: color-mix(in srgb, var(--accent) 9%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 70%, var(--ground));
+  --hover-fill: rgba(0, 0, 0, 0.06);
+  --hover-fill-strong: rgba(0, 0, 0, 0.1);
+
+  /* Spacing: 4px base, spacious scale up to 128px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
+  --space-10: 96px;
+  --space-11: 112px;
+  --space-12: 128px;
+  --section-pad: clamp(var(--space-8), 10vw, var(--space-12));
+  --content-max: 1200px;
+  --gutter: clamp(var(--space-4), 5vw, var(--space-7));
+
+  /* Radii */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-popover: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation: one soft, large shadow for popovers on the wallpaper */
+  --shadow-popover: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.25);
+
+  /* Type */
+  --font-display: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --step-display: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --step-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --step-h3: 1.375rem;
+  --step-body: 1.0625rem; /* 17px */
+  --step-small: 0.9375rem; /* 15px, nothing smaller */
+  --lh-heading: 1.1;
+  --lh-body: 1.6;
+
+  /* Motion: transform and opacity only */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-ui: 200ms;
+  --dur-swap: 180ms;
+  --dur-hero: 500ms;
+  --dur-camera: 240ms; /* the tour's popover scrolling to a card */
+  --dur-float: 220ms; /* a panel sliding onto the tour's desktop; the rail marker */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #151515;
+    --surface: #1e1e1e;
+    --ink: #f2f2f0;
+    --ink-2: #a3a39e;
+    --line: #2e2e2c;
+    --accent-text: #ff6a1f;
+    --ok: #3fbf7f;
+    --warn: #e8a33d;
+    --bad: #ef6b5a;
+    --focus-ring: var(--accent);
+
+    --hover-fill: rgba(255, 255, 255, 0.07);
+    --hover-fill-strong: rgba(255, 255, 255, 0.16);
+
+    /* Dark surfaces use a hairline, not a heavy shadow */
+    --shadow-popover: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* Reduced motion: keep the fades, make them shorter and gentler */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 80ms;
+    --dur-ui: 100ms;
+    --dur-swap: 100ms;
+    --dur-hero: 200ms;
+    --dur-camera: 120ms;
+    --dur-float: 100ms;
+  }
+}

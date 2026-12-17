@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t, type Locale } from '../i18n';
+import Compare from './Compare.astro';
+import Customize from './Customize.astro';
+import Faq from './Faq.astro';
+import Footer from './Footer.astro';
+import HeroShotPreload from './desktop/HeroShotPreload.astro';
+import Hero from './Hero.astro';
+import Install from './Install.astro';
+import LangSuggest from './LangSuggest.astro';
+import Nav from './Nav.astro';
+import OpenSource from './OpenSource.astro';
+import Privacy from './Privacy.astro';
+import Tour from './Tour.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout
+  locale={locale}
+  title={t(locale, 'meta.title')}
+  description={t(locale, 'meta.description')}
+  ogImage={`og-${locale}.png`}
+>
+  <HeroShotPreload slot="head" locale={locale} />
+  <a class="skip-link" href="#main">{t(locale, 'nav.skip')}</a>
+  <LangSuggest locale={locale} />
+  <Nav locale={locale} />
+  <main id="main" tabindex="-1">
+    <Hero locale={locale} />
+    <Tour locale={locale} />
+    <Customize locale={locale} />
+    <Privacy locale={locale} />
+    <Compare locale={locale} />
+    <Install locale={locale} />
+    <OpenSource locale={locale} />
+    <Faq locale={locale} />
+  </main>
+  <Footer locale={locale} />
+</BaseLayout>

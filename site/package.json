@@ -1,0 +1,28 @@
+{
+  "name": "atobar-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/check-i18n.mjs && astro build",
+    "preview": "astro preview",
+    "pretest": "ATOBAR_OFFLINE=1 npm run build",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "budget": "node scripts/budget.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.5.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.58.2",
+    "happy-dom": "21.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

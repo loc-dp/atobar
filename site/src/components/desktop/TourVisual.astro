@@ -1,0 +1,109 @@
+---
+/**
+ * One screenshot of a tour scene, drawn the same way in the stacked list (`figure`) and on the
+ * pinned desktop (`stage`).
+ *
+ * A popover is a frame whose middle scrolls while its tab row and footer stay put, as in the app:
+ * the same picture is drawn three times (the browser fetches it once), the middle copy shifted
+ * by `--focus` inside a window between the bands, and the two pinned copies cut to the header and
+ * footer bands. The captures are transparent, so the bands and the window must not overlap; the
+ * frame itself draws the popover material behind them.
+ *
+ * Floats are drawn at their 1x size. A `crop` float (a window wider than the desktop) hangs past
+ * the desktop's left edge by that many pixels, so the edge cuts it like a real screen would.
+ */
+import Shot from '../Shot.astro';
+import { t, type Locale } from '../../i18n';
+import { shotSources } from '../../lib/shots';
+import type { TourVisual } from '../../data/tour';
+
+interface Props {
+  visual: TourVisual;
+  locale: Locale;
+  mode: 'figure' | 'stage';
+}
+
+const { visual, locale, mode } = Astro.props;
+const { width, height } = shotSources(visual.shot, locale);
+const onStage = mode === 'stage';
+const place = onStage ? visual.stage : undefined;
+
+// Popover sizes are unitless 1x pixels; tour.css turns them into lengths at the drawn width.
+const vars: string[] = [`--img-w: ${width}px`, `--ih: ${height}`];
+if (visual.focus) vars.push(`--focus: ${visual.focus}`);
+if (visual.crop !== undefined) vars.push(`--crop: ${visual.crop}px`);
+if (onStage && visual.crop !== undefined) vars.push(`--left: ${-visual.crop}px`);
+else if (place?.left !== undefined) vars.push(`--left: ${place.left}px`);
+if (place?.top !== undefined) vars.push(`--top: ${place.top}px`);
+if (place?.width !== undefined) vars.push(`--w: ${place.width}px`);
+if (place?.z !== undefined) vars.push(`--z: ${place.z}`);
+
+// Chips only appear on the stage; in the list the step text says the same thing.
+const chip = onStage && visual.chip ? visual.chip : undefined;
+// A float drawn narrower than its 1x size scales its chip's point with it.
+const scale = visual.kind === 'float' && place?.width ? place.width / width : 1;
+const px = (v: number) => `${Math.round((v / 2) * scale * 10) / 10}px`;
+const chipStyle = chip ? `--px: ${px(chip.x)}; --py: ${px(chip.y)}` : '';
+const floatKind = visual.shot.startsWith('hud') ? 'hud' : visual.shot.startsWith('settings') ? 'window' : 'panel';
+// A panel (the fan curve editor) is a transparent capture: it sits on the popover material.
+const floatShotClass = floatKind === 'panel' ? 'tf-shot mac-material' : 'tf-shot';
+---
+
+{
+  visual.kind === 'popover' ? (
+    <div
+      class="tp"
+      data-anchor={onStage ? visual.anchor : undefined}
+      data-placed={place?.left !== undefined ? '' : undefined}
+      style={vars.join('; ')}
+    >
+      <div class="tp-frame mac-material">
+        <div class="tp-view">
+          <div class="tp-scroll">
+            {visual.ranges ? (
+              visual.ranges.map((range) => (
+                <div class="tp-range" data-range={range.id}>
+                  <Shot name={range.shot} locale={locale} class="tp-shot" />
+                </div>
+              ))
+            ) : (
+              <Shot name={visual.shot} locale={locale} class="tp-shot" />
+            )}
+          </div>
+        </div>
+        <div class="tp-pin tp-pin--head" aria-hidden="true">
+          <Shot name={visual.shot} locale={locale} alt="" class="tp-shot" />
+        </div>
+        <div class="tp-pin tp-pin--foot" aria-hidden="true">
+          <Shot name={visual.shot} locale={locale} alt="" class="tp-shot" />
+        </div>
+      </div>
+      {chip && (
+        <div class="tp-marks" aria-hidden="true">
+          <span class={`tc tc--${chip.side}`} style={chipStyle}>
+            <span class="tc__dot" />
+            <span class="tc__line" />
+            <span class="tc__label">{t(locale, chip.key)}</span>
+          </span>
+        </div>
+      )}
+    </div>
+  ) : (
+    <div
+      class="tf"
+      data-kind={floatKind}
+      data-crop={visual.crop !== undefined ? '' : undefined}
+      data-enter={onStage ? visual.enter : undefined}
+      style={vars.join('; ')}
+    >
+      <Shot name={visual.shot} locale={locale} class={floatShotClass} />
+      {chip && (
+        <span class={`tc tc--${chip.side}`} style={chipStyle} aria-hidden="true">
+          <span class="tc__dot" />
+          <span class="tc__line" />
+          <span class="tc__label">{t(locale, chip.key)}</span>
+        </span>
+      )}
+    </div>
+  )
+}

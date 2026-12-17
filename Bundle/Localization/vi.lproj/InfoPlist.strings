@@ -1,0 +1,4 @@
+"NSBluetoothAlwaysUsageDescription" = "Cần để theo dõi pin của thiết bị Bluetooth đang kết nối.";
+"NSCalendarsFullAccessUsageDescription" = "Cần để hiện các sự kiện lịch sắp tới trong menu Thời gian.";
+"NSCalendarsUsageDescription" = "Cần để hiện các sự kiện lịch sắp tới trong menu Thời gian.";
+"NSLocationWhenInUseUsageDescription" = "Dùng để lấy thời tiết tại chỗ, giờ mặt trời mọc/lặn và tên mạng Wi-Fi.";

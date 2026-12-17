@@ -1,0 +1,429 @@
+---
+/**
+ * Section 7, Install: three numbered steps, each with its own artefact (the download, a Terminal
+ * window running the checksum, the DMG drag), then First launch. Release facts (size, version,
+ * SHA-256) render only when the build found a release; offline, nothing renders in their place.
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import { downloadHref, getRelease, hasDmg, REPO_URL, sumsHref } from '../lib/release';
+import CopyButton from './CopyButton.astro';
+import FirstLaunch from './FirstLaunch.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const release = await getRelease();
+const download = downloadHref(release);
+const sums = sumsHref(release);
+// Name the file only when the release has it; otherwise the button opens the release page.
+const dmg = hasDmg(release);
+const SHASUM = 'shasum -a 256 -c SHA256SUMS.txt';
+const intlLocale = locale === 'vi' ? 'vi-VN' : 'en-GB';
+const appIcon = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/favicon.png`;
+const buildFromSource = `${REPO_URL}#building-from-source`;
+
+const fileFacts: string[] = [];
+if (release && dmg) {
+  fileFacts.push('AtoBar.dmg');
+  if (release.dmgSizeBytes && release.dmgSizeBytes > 0) {
+    fileFacts.push(
+      `${new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(release.dmgSizeBytes / 1e6)} MB`,
+    );
+  }
+  fileFacts.push(`v${release.version}`);
+}
+const sha = release?.sha256 ?? null;
+---
+
+<section class="ins" id="install" aria-labelledby="ins-title">
+  <div class="container">
+    <div class="ins__head">
+      <h2 id="ins-title"><Text text={t(locale, 'install.title')} /></h2>
+      <p class="ins__intro"><Text text={t(locale, 'install.intro')} /></p>
+    </div>
+
+    <ol class="ins-steps" role="list">
+      <li class="ins-step">
+        <span class="ins-step__n mono" aria-hidden="true">1</span>
+        <h3>{t(locale, 'install.step1.title')}</h3>
+        <p class="ins-step__body"><Text text={t(locale, 'install.step1.body')} /></p>
+        <div class="ins-art ins-art--download">
+          <a class="btn btn--primary" href={download}>
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 3v9.5M5.75 8.5 10 12.75l4.25-4.25M3.75 16.25h12.5"></path>
+            </svg>
+            <Text text={dmg ? t(locale, 'install.step1.download') : t(locale, 'install.step1.releases')} />
+          </a>
+          {sums && (
+            <a class="ins-sums mono" href={sums} translate="no">
+              SHA256SUMS.txt
+            </a>
+          )}
+          {fileFacts.length > 0 && <p class="ins-facts mono" data-release-facts>{fileFacts.join(' · ')}</p>}
+        </div>
+      </li>
+
+      <li class="ins-step">
+        <span class="ins-step__n mono" aria-hidden="true">2</span>
+        <h3>{t(locale, 'install.step2.title')}</h3>
+        <p class="ins-step__body"><Text text={t(locale, 'install.step2.body')} /></p>
+        <div class="ins-art">
+          <div class="term">
+            <div class="term__bar" aria-hidden="true">
+              <span class="term__dots"><i></i><i></i><i></i></span>
+              <span class="term__title" translate="no">{t(locale, 'install.step2.window')}</span>
+            </div>
+            <div class="term__body">
+              <div class="term__cmd">
+                <pre translate="no"><code><span class="code-block__prompt" aria-hidden="true">$ </span>{SHASUM}</code></pre>
+                <CopyButton text={SHASUM} locale={locale} label="checksum" />
+              </div>
+              <pre class="term__out" translate="no"><samp>AtoBar.dmg: <span class="term__ok">OK</span></samp></pre>
+            </div>
+          </div>
+          {
+            sha && (
+              <p class="ins-sha" data-release-sha>
+                <span class="ins-sha__label">{t(locale, 'install.step2.expected', { version: release?.version ?? '' })}</span>
+                <code class="mono" translate="no">
+                  {sha}
+                </code>
+              </p>
+            )
+          }
+        </div>
+      </li>
+
+      <li class="ins-step">
+        <span class="ins-step__n mono" aria-hidden="true">3</span>
+        <h3>{t(locale, 'install.step3.title')}</h3>
+        <p class="ins-step__body"><Text text={t(locale, 'install.step3.body')} /></p>
+        <div class="ins-art">
+          <div class="dmg" role="img" aria-label={t(locale, 'install.step3.illustration')}>
+            <div class="dmg__bar" aria-hidden="true">
+              <span class="term__dots"><i></i><i></i><i></i></span>
+              <span class="term__title" translate="no">AtoBar</span>
+            </div>
+            <div class="dmg__body" aria-hidden="true">
+              <span class="dmg__item">
+                <img src={appIcon} width="56" height="56" alt="" />
+                <span translate="no">AtoBar</span>
+              </span>
+              <svg class="dmg__arrow" viewBox="0 0 64 16">
+                <path d="M2 8h56M50 2l8 6-8 6"></path>
+              </svg>
+              <span class="dmg__item">
+                <span class="dmg__folder"><span></span></span>
+                <span translate="no">{t(locale, 'install.step3.folder')}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <FirstLaunch locale={locale} />
+
+    <p class="ins-intel">
+      {t(locale, 'install.intel')}
+      <a href={buildFromSource}>{t(locale, 'install.intelLink')}<span aria-hidden="true"> →</span></a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .ins {
+    padding-block: var(--section-pad);
+  }
+
+  .ins__head {
+    margin-bottom: clamp(var(--space-7), 5vw, var(--space-8));
+  }
+
+  .ins__head h2 {
+    padding-block: 0.04em;
+  }
+
+  .ins__intro {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  .ins-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ins-step {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    align-content: start;
+    min-width: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-popover);
+    background: var(--surface);
+  }
+
+  .ins-step__n {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink);
+    font-size: 0.8125rem;
+  }
+
+  .ins-step h3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+
+  :lang(vi) .ins-step h3 {
+    line-height: 1.4;
+  }
+
+  .ins-step__body {
+    margin-top: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .ins-art {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    min-width: 0;
+    margin-top: var(--space-5);
+  }
+
+  .ins-art--download {
+    justify-items: start;
+  }
+
+  .ins-art--download .btn {
+    white-space: normal;
+  }
+
+  .ins-sums {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+
+  .ins-facts {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  /* ---- A small Terminal window ---------------------------------------------------------- */
+
+  .term,
+  .dmg {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--ground);
+  }
+
+  .term__bar,
+  .dmg__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .term__dots {
+    position: absolute;
+    left: 10px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .term__dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .term__title {
+    color: var(--ink-2);
+    font-size: 0.75rem;
+  }
+
+  .term__body {
+    padding: 8px 8px 12px 12px;
+  }
+
+  .term__cmd {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .term pre {
+    flex: 1;
+    min-width: 0;
+    margin: 6px 0 0;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .term pre code,
+  .term pre samp {
+    font-size: inherit;
+  }
+
+  .term__out {
+    color: var(--ink-2) !important;
+  }
+
+  /* A real status: the checksum matched */
+  .term__ok {
+    color: var(--ok);
+    font-weight: 700;
+  }
+
+  .ins-sha {
+    display: grid;
+    gap: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .ins-sha__label {
+    color: var(--ink-2);
+  }
+
+  .ins-sha code {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- The DMG window ------------------------------------------------------------------- */
+
+  .dmg__body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .dmg__item {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    color: var(--ink);
+    font-size: 0.75rem;
+  }
+
+  .dmg__item img {
+    border-radius: 12px;
+  }
+
+  .dmg__arrow {
+    width: 52px;
+    height: 14px;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 3 4;
+  }
+
+  .dmg__arrow path:last-child {
+    stroke-dasharray: none;
+  }
+
+  /* A folder, drawn: tab and body in hairline + tint */
+  .dmg__folder {
+    position: relative;
+    display: block;
+    width: 56px;
+    height: 56px;
+  }
+
+  .dmg__folder::before,
+  .dmg__folder span {
+    content: '';
+    position: absolute;
+    border: 1.5px solid var(--ink-2);
+    background: var(--surface);
+  }
+
+  .dmg__folder::before {
+    top: 10px;
+    left: 4px;
+    width: 22px;
+    height: 10px;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .dmg__folder span {
+    top: 16px;
+    left: 4px;
+    right: 4px;
+    bottom: 8px;
+    border-radius: 3px 6px 6px 6px;
+  }
+
+  .dmg__folder span::after {
+    content: 'A';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  .ins-intel {
+    margin-top: var(--space-5);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .ins-intel a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    margin-left: var(--space-1);
+    font-weight: 600;
+  }
+
+  @media (max-width: 999.98px) {
+    .ins-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import { altLocale, localePath, type Locale } from '../i18n';
+import { downloadHref, getRelease } from '../lib/release';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Path of the OG image relative to the site root, e.g. `og-en.png`. */
+  ogImage: string;
+}
+
+const { locale, title, description, ogImage } = Astro.props;
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const siteBase = import.meta.env.BASE_URL.replace(/\/+$/, '');
+
+const self = absolute(localePath(locale));
+const enUrl = absolute(localePath('en'));
+const viUrl = absolute(localePath('vi'));
+const ogImageUrl = absolute(`${siteBase}/${ogImage.replace(/^\/+/, '')}`);
+const fontBold = `${siteBase}/fonts/BeVietnamPro-Bold.woff2`;
+const favicon = `${siteBase}/favicon.png`;
+const touchIcon = `${siteBase}/apple-touch-icon.png`;
+const sitemap = `${siteBase}/sitemap-index.xml`;
+const ogLocale = { en: 'en_US', vi: 'vi_VN' } as const;
+
+// Structured data for the app. No rating or review fields: the page never invents them.
+// softwareVersion only when the build read a release; Download falls back to the Releases page.
+const release = await getRelease();
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'AtoBar',
+  description,
+  url: self,
+  image: ogImageUrl,
+  operatingSystem: 'macOS 13.5 or later',
+  applicationCategory: 'UtilitiesApplication',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  downloadUrl: downloadHref(release),
+  ...(release ? { softwareVersion: release.version } : {}),
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  inLanguage: locale,
+};
+// `<` escaped so no string in the data can close the script element
+const jsonLd = JSON.stringify(app).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Before first paint: lets CSS hide what JS will reveal (the nav's Download pill) without a flash.
+      if ('IntersectionObserver' in window) document.documentElement.classList.add('js');
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={self} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="vi" href={viUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AtoBar" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={self} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    <meta property="og:locale:alternate" content={ogLocale[altLocale(locale)]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" type="image/png" sizes="64x64" href={favicon} />
+    <link rel="apple-touch-icon" href={touchIcon} />
+    <link rel="sitemap" type="application/xml" href={sitemap} />
+    <link rel="preload" href={fontBold} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

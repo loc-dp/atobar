@@ -1,0 +1,199 @@
+---
+/**
+ * Section 2, the scroll tour. The markup is a stacked list: each step has its heading, text,
+ * facts and its own screenshots, so it reads complete without JS, under reduced motion and on
+ * narrow screens. The pinned desktop beside the steps is rendered too but stays hidden until
+ * tour.ts adds `is-pinned` (900px and wider, motion allowed); it is aria-hidden, because the
+ * steps' own figures carry the same images and alt text.
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import { REPO_URL } from '../lib/release';
+import { DEFAULT_RANGE, HISTORY_RANGES, STAGE, TOUR_STEPS } from '../data/tour';
+import ExtraBody from './desktop/ExtraBody.astro';
+import { MENUBAR_ITEMS } from './desktop/menubar-items';
+import SystemMenus from './desktop/SystemMenus.astro';
+import TourVisual from './desktop/TourVisual.astro';
+import './desktop/desktop.css';
+import './desktop/tour.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const total = TOUR_STEPS.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+// README "## Fan control (optional)"
+const helperUrl = `${REPO_URL}#fan-control-optional`;
+// README "### The helper", under "## Battery control (optional)": which battery actions need it
+const batteryHelperUrl = `${REPO_URL}#the-helper`;
+// The stage geometry, for tour.css (lengths in px; the popover's own sizes as plain numbers).
+const geometry = [
+  `--tour-w: ${STAGE.width}px`,
+  `--tour-h: ${STAGE.height}px`,
+  `--tour-n: ${total}`,
+  `--tour-pop-top: ${STAGE.popTop}px`,
+  `--tour-pop-w: ${STAGE.popWidth}px`,
+  `--tour-pop-n: ${STAGE.popWidth}`,
+  `--tour-frame: ${STAGE.frame}px`,
+  `--tour-head: ${STAGE.head}`,
+  `--tour-foot: ${STAGE.foot}`,
+].join('; ');
+---
+
+<section class="tour" id="features" aria-labelledby="tour-title" style={geometry} data-tour>
+  <div class="container tour__head">
+    <h2 id="tour-title">{t(locale, 'tour.title')}</h2>
+    <p class="tour__intro"><Text text={t(locale, 'tour.intro')} /></p>
+    <p class="tour__demo" data-tour-demo>
+      <span class="tour-stage__dot" aria-hidden="true"></span>
+      <span><strong>{t(locale, 'tour.demo')}</strong> · {t(locale, 'tour.demoNote')}</span>
+    </p>
+  </div>
+
+  <div class="container tour__body">
+    <ol class="tour__steps" data-tour-steps>
+      {
+        TOUR_STEPS.map((step, i) => (
+          <li class="tour-step" id={`tour-${step.id}`} data-step={step.id}>
+            <div class="tour-step__copy">
+              <p class="tour-step__index mono" aria-hidden="true">
+                <span class="tour-step__n">{pad(i + 1)}</span> / {pad(total)}
+              </p>
+              <h3>{t(locale, step.titleKey)}</h3>
+              <p class="tour-step__body"><Text text={t(locale, step.bodyKey)} /></p>
+              {step.optional && (
+                <a
+                  class="tour-badge"
+                  href={step.optional === 'partly' ? batteryHelperUrl : helperUrl}
+                  title={t(locale, 'tour.optionalHint')}
+                >
+                  <span class="tour-badge__pill">{t(locale, 'tour.optional')}</span>
+                  <span class="tour-badge__text">
+                    {t(locale, step.optional === 'partly' ? 'tour.optionalLinkPartly' : 'tour.optionalLink')}
+                  </span>
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M4 2.75h5.25V8M9 3 2.75 9.25" />
+                  </svg>
+                </a>
+              )}
+              {step.id === 'history' && (
+                <fieldset class="ld-theme tour-range" data-range-control>
+                  <legend class="visually-hidden">{t(locale, 'tour.rangeLabel')}</legend>
+                  {HISTORY_RANGES.map((range) => (
+                    <label class="ld-theme__option">
+                      <input
+                        type="radio"
+                        name={`tour-range-${locale}`}
+                        value={range.id}
+                        data-range-input={range.id}
+                        checked={range.id === DEFAULT_RANGE}
+                      />
+                      <span class="mono" aria-hidden="true">{range.id}</span>
+                      <span class="visually-hidden">{t(locale, `tour.range.${range.id}`)}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <ul class="tour-step__facts">
+                {step.factKeys.map((key) => (
+                  <li><Text text={t(locale, key)} /></li>
+                ))}
+              </ul>
+            </div>
+            <figure class="tour-figure">
+              <div
+                class={`ld tour-tile tour-tile--${step.id}${step.visuals.some((v) => v.crop !== undefined) ? ' tour-tile--crop' : ''}`}
+              >
+                {step.visuals.map((visual) => (
+                  <TourVisual visual={visual} locale={locale} mode="figure" />
+                ))}
+              </div>
+            </figure>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="tour__aside">
+      <div class="tour__sticky">
+        <nav class="tour-rail" aria-label={t(locale, 'tour.railLabel')} data-tour-rail>
+          <ol>
+            {
+              TOUR_STEPS.map((step, i) => (
+                <li>
+                  <a
+                    href={`#tour-${step.id}`}
+                    data-tick
+                    aria-label={t(locale, 'tour.stepLabel', {
+                      n: i + 1,
+                      total,
+                      title: t(locale, step.titleKey),
+                    })}
+                  >
+                    <span class="tour-rail__tick" />
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <span class="tour-rail__marker" aria-hidden="true">
+            <span class="tour-rail__bar"></span>
+            <span class="tour-rail__count mono" data-tour-count>01 / {pad(total)}</span>
+          </span>
+        </nav>
+
+        <div class="tour-stage" data-tour-box>
+          <div class="tour-stage__fit">
+            <div class="ld tour-desk" aria-hidden="true">
+              <div class="ld-frame">
+                <span class="ld-cross ld-cross--tl"></span>
+                <span class="ld-cross ld-cross--tr"></span>
+                <span class="ld-cross ld-cross--bl"></span>
+                <span class="ld-cross ld-cross--br"></span>
+                <div class="ld-screen tour-screen">
+                  <div class="ld-menubar mac-bar">
+                    <SystemMenus locale={locale} />
+                    <div class="ld-extras">
+                      {
+                        MENUBAR_ITEMS.map((item, index) => (
+                          <span
+                            class={`ld-item ld-item--${item.id}`}
+                            data-item={item.id}
+                            style={`--order: ${MENUBAR_ITEMS.length - 1 - index}`}
+                          >
+                            <ExtraBody item={item} locale={locale} />
+                          </span>
+                        ))
+                      }
+                    </div>
+                  </div>
+                  {
+                    TOUR_STEPS.map((step) => (
+                      <div class="tour-layer" data-layer={step.id}>
+                        {step.visuals.map((visual) => (
+                          <TourVisual visual={visual} locale={locale} mode="stage" />
+                        ))}
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* Repeats the heading's label beside the pinned desktop; screen readers read it once, there */}
+          <p class="tour-stage__caption" aria-hidden="true">
+            <span class="tour-stage__dot"></span>{t(locale, 'tour.demo')}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initTour } from './desktop/tour';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tour]')) initTour(root);
+</script>

@@ -1,0 +1,20 @@
+# Build output
+.build/
+.swiftpm/
+dist/
+*.xcodeproj
+.DS_Store
+
+# Local tool state
+.claude/
+.superpowers/
+.impeccable/
+.playwright-mcp/
+
+# docs/: only the README images are published. Plans, storyboards and launch videos stay local.
+docs/*
+!docs/images/
+
+# Local launch assets and leftovers of an interrupted Scripts/render-shots.sh
+site/scripts/film-shots/
+site/src/assets/.shots-new.*

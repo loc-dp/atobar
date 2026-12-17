@@ -1,0 +1,44 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:atobar}",
+      "name": "Debug AtoBar",
+      "target": "AtoBar",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug AtoBar"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:atobar}",
+      "name": "Release AtoBar",
+      "target": "AtoBar",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release AtoBar"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:atobar}",
+      "name": "Debug AtoBarPreview",
+      "target": "AtoBarPreview",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug AtoBarPreview"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:atobar}",
+      "name": "Release AtoBarPreview",
+      "target": "AtoBarPreview",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release AtoBarPreview"
+    }
+  ]
+}

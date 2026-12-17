@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest something AtoBar could do.
+labels: [enhancement]
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the existing issues and this has not been suggested.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The problem or goal, not only the solution you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How AtoBar could help. Mockups welcome.
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Would you like to build it?
+      options:
+        - "No"
+        - Yes, after we agree on the approach

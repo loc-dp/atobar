@@ -1,0 +1,412 @@
+---
+/**
+ * Section 6, "How it compares". Rows come from data/comparison.json: only facts found on each
+ * competitor's own pages on `asOf`, every competitor cell backed by a source URL (listed below the
+ * table). The AtoBar column is a tinted slab; marks are words first, glyphs second, never colour.
+ * Explicit ARIA table roles keep the semantics when phones restyle rows as cards.
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import comparison from '../data/comparison.json';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const MARKS = new Set(['yes', 'no']);
+const cellText = (cell: string) => t(locale, MARKS.has(cell) ? `compare.mark.${cell}` : `compare.cell.${cell}`);
+/** A "no" with a reason (noDockWindow) still gets the dash, so the column reads at a glance. */
+const glyph = (cell: string) => (cell === 'yes' ? 'yes' : cell === 'no' || cell === 'noDockWindow' ? 'no' : null);
+
+// Link text for each source page; a URL missing here fails the build rather than showing raw.
+const sourceNames: Record<string, string> = {
+  'https://support.apple.com/guide/activity-monitor/toc': 'compare.src.amGuide',
+  'https://support.apple.com/guide/activity-monitor/view-cpu-activity-actmntr43452/mac': 'compare.src.amCpu',
+  'https://support.apple.com/guide/mac-help/apps-on-your-mac-mchl110b00b7/mac': 'compare.src.macHelp',
+  'https://mac-stats.com/': 'compare.src.statsSite',
+  'https://github.com/exelban/stats': 'compare.src.statsRepo',
+  'https://bjango.com/mac/istatmenus/': 'compare.src.istat',
+};
+
+const competitors = comparison.columns.slice(1);
+const sourcesByApp = competitors.map((app, i) => {
+  const urls = [...new Set(comparison.rows.map((row) => row.sources[i]))];
+  return {
+    app,
+    links: urls.map((url) => {
+      const key = sourceNames[url];
+      if (!key) throw new Error(`Compare: no name for source ${url}`);
+      return { url, name: t(locale, key) };
+    }),
+  };
+});
+
+const intlLocale = locale === 'vi' ? 'vi-VN' : 'en-GB';
+const asOfDate = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(`${comparison.asOf}T00:00:00Z`),
+);
+const appIcon = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/favicon.png`;
+---
+
+<section class="cmp" id="compare" aria-labelledby="cmp-title">
+  <div class="container cmp__head">
+    <h2 id="cmp-title">{t(locale, 'compare.title')}</h2>
+    <p class="cmp__intro"><Text text={t(locale, 'compare.intro')} /></p>
+  </div>
+
+  <div class="container">
+    <div class="cmp-wrap">
+      <table class="cmp-table" role="table" aria-describedby="cmp-sources">
+        <caption class="visually-hidden"><Text text={t(locale, 'compare.caption')} /></caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col" class="cmp-feature"><span class="visually-hidden">{t(locale, 'compare.feature')}</span></th>
+            {
+              comparison.columns.map((col, i) => (
+                <th role="columnheader" scope="col" class:list={['cmp-col', { 'is-us': i === 0 }]} translate="no">
+                  {i === 0 && <img src={appIcon} width="20" height="20" alt="" />}
+                  <span>{col}</span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            comparison.rows.map((row) => (
+              <tr role="row" class="cmp-row" data-row={row.key}>
+                <th role="rowheader" scope="row" class="cmp-label">
+                  <span class="cmp-label__main">{t(locale, `compare.row.${row.key}.label`)}</span>
+                  <span class="cmp-label__sub"><Text text={t(locale, `compare.row.${row.key}.sub`)} /></span>
+                </th>
+                {row.cells.map((cell, i) => (
+                  <td role="cell" class:list={['cmp-cell', { 'is-us': i === 0 }]} data-col={comparison.columns[i]}>
+                    <span class="cmp-cell__key" aria-hidden="true" translate="no">
+                      {comparison.columns[i]}
+                    </span>
+                    <span class="cmp-cell__value">
+                      {glyph(cell) === 'yes' && (
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="m2.5 6.25 2.25 2.25 4.75-5" />
+                        </svg>
+                      )}
+                      {glyph(cell) === 'no' && (
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path d="M3 6h6" />
+                        </svg>
+                      )}
+                      <Text text={cellText(cell)} />
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cmp-sources" id="cmp-sources">
+      <p>
+        {t(locale, 'compare.asOf')}{' '}<time class="mono" datetime={comparison.asOf}>{asOfDate}</time>.
+      </p>
+      <p class="cmp-sources__list">
+        <span>{t(locale, 'compare.sources')}:</span>
+        {
+          sourcesByApp.map(({ app, links }) => (
+            <span class="cmp-sources__app">
+              <span translate="no">{app}</span>
+              {links.map((link) => (
+                <a href={link.url}>{link.name}</a>
+              ))}
+            </span>
+          ))
+        }
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cmp {
+    padding-block: var(--section-pad);
+  }
+
+  .cmp__head {
+    margin-bottom: clamp(var(--space-7), 5vw, var(--space-8));
+  }
+
+  .cmp__head h2 {
+    padding-block: 0.04em;
+  }
+
+  .cmp__intro {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  .cmp-wrap {
+    --slab: color-mix(in srgb, var(--accent) 7%, var(--surface));
+    /* Room for the slab to rise above the header and fall below the last row */
+    padding-block: var(--space-3);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .cmp-wrap {
+      --slab: color-mix(in srgb, var(--accent) 9%, var(--surface));
+    }
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cmp-feature {
+    width: 31%;
+  }
+
+  .cmp-table th,
+  .cmp-table td {
+    padding: var(--space-4) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .cmp-table thead th {
+    padding-block: var(--space-3) var(--space-4);
+    border-bottom-color: var(--ink-2);
+    color: var(--ink);
+    font-size: var(--step-small);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .cmp-col {
+    position: relative;
+  }
+
+  .cmp-col img {
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: -4px;
+    border-radius: 5px;
+  }
+
+  /* The AtoBar column: one tinted slab that reaches past the header and the last row */
+  .cmp-table .is-us {
+    position: relative;
+    background: var(--slab);
+    border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  }
+
+  .cmp-table thead .is-us::before,
+  .cmp-table tbody tr:last-child .is-us::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: var(--space-3);
+    background: var(--slab);
+  }
+
+  .cmp-table thead .is-us::before {
+    bottom: 100%;
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
+  }
+
+  .cmp-table tbody tr:last-child .is-us::after {
+    top: calc(100% + 1px);
+    border-radius: 0 0 var(--radius-m) var(--radius-m);
+  }
+
+  .cmp-table tbody tr:last-child .is-us {
+    border-bottom-color: transparent;
+  }
+
+  .cmp-label {
+    text-align: left !important;
+  }
+
+  .cmp-label__main {
+    display: block;
+    color: var(--ink);
+    font-size: var(--step-small);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .cmp-label__sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .cmp-cell {
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.35;
+  }
+
+  .cmp-cell.is-us {
+    font-weight: 600;
+  }
+
+  .cmp-cell__key {
+    display: none;
+  }
+
+  .cmp-cell__value {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .cmp-cell svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    transform: translateY(1px);
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cmp-sources {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .cmp-sources__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .cmp-sources__app {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+  }
+
+  .cmp-sources__app > span {
+    color: var(--ink);
+  }
+
+  .cmp-sources a {
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cmp-sources a:hover {
+      color: var(--accent-text);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Touch: each source link is a 44px target */
+  @media (pointer: coarse) {
+    .cmp-sources__list,
+    .cmp-sources__app {
+      align-items: center;
+    }
+
+    .cmp-sources a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  /* ---- Phones: each row becomes a card, AtoBar first and tinted ------------------------------ */
+
+  @media (max-width: 699.98px) {
+    .cmp-wrap {
+      padding: 0;
+    }
+
+    .cmp-table,
+    .cmp-table tbody,
+    .cmp-table tr,
+    .cmp-table th,
+    .cmp-table td {
+      display: block;
+      width: auto;
+    }
+
+    .cmp-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .cmp-row {
+      margin-bottom: var(--space-4);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-m);
+      background: var(--surface);
+    }
+
+    .cmp-table .cmp-label {
+      padding: var(--space-4);
+    }
+
+    .cmp-table td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 0;
+      border-top: 1px solid var(--line);
+      text-align: right;
+    }
+
+    .cmp-table td.is-us,
+    .cmp-table tbody tr:last-child td.is-us {
+      border-top-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+      border-bottom: 0;
+    }
+
+    .cmp-table tbody tr:last-child .is-us::after {
+      display: none;
+    }
+
+    .cmp-cell__key {
+      display: block;
+      color: var(--ink-2);
+      font-weight: 400;
+      text-align: left;
+    }
+
+    .cmp-cell.is-us .cmp-cell__key {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .cmp-cell__value {
+      justify-content: flex-end;
+    }
+  }
+</style>

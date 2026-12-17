@@ -1,0 +1,340 @@
+---
+/**
+ * Section 9, FAQ: native <details>, so it works without JS. Every question has an id; a small
+ * script opens the matching item when the URL hash points at it. The performance answer uses
+ * data/performance.json, and drops any figure that was not measured.
+ */
+import { t, type Locale } from '../i18n';
+import Text from './Text.astro';
+import performance from '../data/performance.json';
+import { HOSTS } from '../data/hosts';
+import { REPO_URL } from '../lib/release';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+interface Perf {
+  machine: string;
+  macOS: string;
+  measuredOn: string;
+  idleCpuPercent: number;
+  /** null when it was not measured: then only the idle figure is published. */
+  openPopoverCpuPercent: number | null;
+  memoryMB: number;
+}
+
+const { locale } = Astro.props;
+const perf = performance as Perf | null;
+const intlLocale = locale === 'vi' ? 'vi-VN' : 'en-GB';
+const pct = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+
+function perfAnswer(): string {
+  if (!perf) return t(locale, 'faq.q5.aNoData');
+  const vars = {
+    machine: perf.machine,
+    macos: perf.macOS,
+    idle: pct.format(perf.idleCpuPercent),
+    memory: Math.round(perf.memoryMB),
+    date: new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(`${perf.measuredOn}T00:00:00Z`),
+    ),
+  };
+  if (perf.openPopoverCpuPercent === null) return t(locale, 'faq.q5.aIdle', vars);
+  return t(locale, 'faq.q5.a', { ...vars, open: pct.format(perf.openPopoverCpuPercent) });
+}
+
+const UNINSTALL_HELPER = 'sudo ./Scripts/install-fan-helper.sh --uninstall';
+const SUPPORT_DIR = '~/Library/Application Support/AtoBar';
+const DEFAULTS_DELETE = 'defaults delete app.atolab.bar';
+
+/** An answer is paragraphs and commands in reading order: each command sits under the sentence that introduces it. */
+type Part = { text: string } | { code: string; label: 'helper' | 'folder' | 'defaults' };
+type Item = { id: string; key: string; parts: Part[]; link?: { href: string; key: string } };
+const text = (key: string, vars?: Record<string, string | number>): Part => ({ text: t(locale, key, vars) });
+const items: Item[] = [
+  { id: 'faq-warning', key: 'q1', parts: [text('faq.q1.a')] },
+  { id: 'faq-notarized', key: 'q2', parts: [text('faq.q2.a')] },
+  { id: 'faq-safe', key: 'q3', parts: [text('faq.q3.a')] },
+  { id: 'faq-macs', key: 'q4', parts: [text('faq.q4.a')] },
+  { id: 'faq-performance', key: 'q5', parts: [{ text: perfAnswer() }] },
+  { id: 'faq-data', key: 'q6', parts: [text('faq.q6.a', { n: HOSTS.length })] },
+  {
+    id: 'faq-fans',
+    key: 'q7',
+    parts: [text('faq.q7.a'), { code: UNINSTALL_HELPER, label: 'helper' }],
+    link: { href: `${REPO_URL}#fan-control-optional`, key: 'faq.q7.link' },
+  },
+  {
+    id: 'faq-charging',
+    key: 'q11',
+    parts: [text('faq.q11.a'), text('faq.q11.links')],
+    link: { href: `${REPO_URL}#battery-control-optional`, key: 'faq.q11.link' },
+  },
+  { id: 'faq-update', key: 'q8', parts: [text('faq.q8.a')] },
+  {
+    id: 'faq-uninstall',
+    key: 'q9',
+    parts: [
+      text('faq.q9.helper'),
+      text('faq.q9.a'),
+      { code: SUPPORT_DIR, label: 'folder' },
+      text('faq.q9.folderNote'),
+      text('faq.q9.defaults'),
+      { code: DEFAULTS_DELETE, label: 'defaults' },
+    ],
+  },
+  {
+    id: 'faq-translate',
+    key: 'q10',
+    parts: [text('faq.q10.a')],
+    link: { href: `${REPO_URL}#languages`, key: 'faq.q10.link' },
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="container faq__grid">
+    <div class="faq__lead">
+      <h2 id="faq-title">{t(locale, 'faq.title')}</h2>
+      <p class="faq__intro"><Text text={t(locale, 'faq.intro')} /></p>
+      <a class="faq__issue" href={`${REPO_URL}/issues`}>{t(locale, 'faq.issue')}<span aria-hidden="true"> →</span></a>
+    </div>
+
+    <div class="faq__list" data-faq>
+      {
+        items.map((item, i) => (
+          <details class="faq-item" id={item.id}>
+            <summary>
+              <span class="faq-item__n mono" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <span class="faq-item__q"><Text text={t(locale, `faq.${item.key}.q`)} /></span>
+              <span class="faq-item__icon" aria-hidden="true" />
+            </summary>
+            <div class="faq-item__a">
+              {item.parts.map((part) =>
+                'code' in part ? (
+                  <div class="code-block">
+                    <pre translate="no"><code>{part.code}</code></pre>
+                    <CopyButton text={part.code} locale={locale} label={part.label} />
+                  </div>
+                ) : (
+                  <p><Text text={part.text} /></p>
+                ),
+              )}
+              {item.link && (
+                <p class="faq-item__link">
+                  <a href={item.link.href}>
+                    <Text text={t(locale, item.link.key)} />
+                    <span aria-hidden="true"> →</span>
+                  </a>
+                </p>
+              )}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  // Deep links: #faq-fans opens that answer (on load and on later hash changes).
+  function openFromHash() {
+    const id = decodeURIComponentSafe(location.hash.slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (target instanceof HTMLDetailsElement && target.closest('[data-faq]')) target.open = true;
+  }
+
+  function decodeURIComponentSafe(value: string): string {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+</script>
+
+<style>
+  .faq {
+    padding-block: var(--section-pad);
+  }
+
+  .faq__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10));
+    align-items: start;
+  }
+
+  .faq__lead {
+    position: sticky;
+    top: 96px;
+  }
+
+  .faq__lead h2 {
+    padding-block: 0.04em;
+  }
+
+  .faq__intro {
+    max-width: 32ch;
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .faq__issue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    margin-top: var(--space-3);
+    font-size: var(--step-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq__issue:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .faq__list {
+    border-bottom: 1px dotted var(--ink-2);
+  }
+
+  .faq-item {
+    border-top: 1px dotted var(--ink-2);
+  }
+
+  .faq-item summary {
+    display: grid;
+    grid-template-columns: 3ch minmax(0, 1fr) 20px;
+    gap: var(--space-3);
+    align-items: baseline;
+    min-height: 56px;
+    padding: var(--space-4) 0;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary:focus-visible {
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .faq-item__n {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  .faq-item__q {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  :lang(vi) .faq-item__q {
+    line-height: 1.5;
+  }
+
+  /* Plus: two 1.5px bars; the vertical one turns flat when open */
+  .faq-item__icon {
+    position: relative;
+    align-self: center;
+    width: 12px;
+    height: 12px;
+    justify-self: end;
+  }
+
+  .faq-item__icon::before,
+  .faq-item__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 12px;
+    height: 1.5px;
+    margin-top: -0.75px;
+    border-radius: 1px;
+    background: var(--ink-2);
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+
+  .faq-item__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq-item[open] .faq-item__icon::after {
+    transform: rotate(0deg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-item summary:hover .faq-item__q {
+      color: var(--accent-text);
+    }
+  }
+
+  .faq-item__a {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 62ch;
+    padding: 0 0 var(--space-5) calc(3ch + var(--space-3));
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item[open] .faq-item__a {
+      animation: faq-open var(--dur-ui) var(--ease-out);
+    }
+  }
+
+  @keyframes faq-open {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  .faq-item__link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    font-size: var(--step-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (max-width: 899.98px) {
+    .faq__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq__lead {
+      position: static;
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .faq-item__a {
+      padding-left: 0;
+    }
+  }
+</style>

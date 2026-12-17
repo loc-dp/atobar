@@ -1,0 +1,150 @@
+---
+/**
+ * Offers the Vietnamese page to a Vietnamese-first browser on the English page. It renders
+ * hidden and, when revealed, floats over the page's bottom edge (fixed), so it never pushes the
+ * hero or shifts layout. It never redirects; closing it (or following it) is remembered in
+ * localStorage. Not rendered on /vi/ at all. Text is in Vietnamese, for the reader it is for.
+ */
+import { localePath, t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+{
+  locale === 'en' && (
+    <div class="lang-suggest" data-lang-suggest data-page-locale={locale} lang="vi" role="region" aria-label={t('vi', 'langSuggest.text')} hidden>
+      <p class="lang-suggest__text">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="8" cy="8" r="6.4" />
+          <path d="M1.6 8h12.8M8 1.6c1.8 1.8 2.6 4 2.6 6.4S9.8 12.6 8 14.4C6.2 12.6 5.4 10.4 5.4 8S6.2 3.4 8 1.6Z" />
+        </svg>
+        <span>{t('vi', 'langSuggest.text')}</span>
+        <a href={localePath('vi')} hreflang="vi" data-lang-suggest-link>
+          {t('vi', 'langSuggest.link')}
+          <span aria-hidden="true"> →</span>
+        </a>
+      </p>
+      <button type="button" class="lang-suggest__close" data-lang-suggest-close aria-label={t('vi', 'langSuggest.close')}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+<script>
+  import { initLangSuggest } from './lang-suggest';
+
+  const bar = document.querySelector<HTMLElement>('[data-lang-suggest]');
+  if (bar) {
+    initLangSuggest(bar);
+    // Tells tests (and nothing else) that the decision has been made, shown or not
+    bar.dataset.checked = '';
+  }
+</script>
+
+<style>
+  .lang-suggest {
+    position: fixed;
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: max-content;
+    max-width: calc(100% - 2 * var(--space-4));
+    padding: 6px 6px 6px var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+    box-shadow: var(--shadow-popover);
+    transform: translateX(-50%);
+  }
+
+  .lang-suggest[hidden] {
+    display: none;
+  }
+
+  /* A short fade with no delay: the bar arrives with the page, not as a second moment */
+  @media (prefers-reduced-motion: no-preference) {
+    .lang-suggest:not([hidden]) {
+      animation: lang-suggest-in var(--dur-ui) var(--ease-out);
+    }
+  }
+
+  @keyframes lang-suggest-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .lang-suggest__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--space-2);
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+
+  .lang-suggest__text svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: var(--ink-2);
+  }
+
+  .lang-suggest__text a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 32px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .lang-suggest__close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
+  .lang-suggest__close svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lang-suggest__close:hover {
+      background: var(--hover-fill);
+      color: var(--ink);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .lang-suggest__close,
+    .lang-suggest__text a {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/loc-dp/atobar/security/advisories/new
+    about: Report security problems privately, not as a public issue.
+  - name: Installing and "cannot verify the developer"
+    url: https://github.com/loc-dp/atobar#installing
+    about: AtoBar is not notarized. The README explains how to open it the first time.

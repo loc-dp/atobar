@@ -1,0 +1,790 @@
+/*
+ * The scroll tour. Default (no JS, reduced motion, under 900px): a stacked list, each step with
+ * its screenshots on a small wallpaper tile. `.tour.is-pinned` (added by tour.ts) turns it into
+ * steps on the left and a pinned desktop on the right: a fixed virtual desktop (--tour-w by
+ * --tour-h, set from STAGE by Tour.astro) scaled by --k, with an instrument rail of one tick per step
+ * between the two.
+ * Colours come from tokens.css and the live desktop's --ld-* properties (desktop.css).
+ */
+
+.tour {
+  /* Popover frame height: the same in the list's tiles and on the stage ("same content") */
+  --frame-h: var(--tour-frame);
+
+  padding-block: var(--section-pad);
+}
+
+.tour__head {
+  margin-bottom: clamp(var(--space-7), 6vw, var(--space-9));
+}
+
+.tour__head h2 {
+  max-width: 16ch;
+  padding-block: 0.04em;
+}
+
+:lang(vi) .tour__head h2 {
+  max-width: 20ch;
+}
+
+.tour__intro {
+  max-width: 50ch;
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+/* "Demo readings": every mode shows it, and screen readers read it here */
+.tour__demo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--step-small);
+  line-height: 1.45;
+}
+
+.tour__demo strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tour__demo .tour-stage__dot {
+  flex: none;
+  transform: translateY(-1px);
+}
+
+.tour__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- One step: copy, then its tile ------------------------------------------------------ */
+
+.tour-step {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+
+.tour-step:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.tour-step__index {
+  margin-bottom: var(--space-3);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.tour-step h3 {
+  font-size: clamp(1.375rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.2;
+}
+
+:lang(vi) .tour-step h3 {
+  line-height: 1.35;
+}
+
+.tour-step__body {
+  max-width: 42ch;
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+}
+
+.tour-step__facts {
+  max-width: 42ch;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  font-size: var(--step-small);
+  line-height: 1.45;
+}
+
+.tour-step__facts li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* A short drafting tick before each fact */
+.tour-step__facts li::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 1px;
+  transform: translateY(-4px);
+  background: var(--ink-2);
+}
+
+/* "Optional": fan control uses the optional bundled helper */
+.tour-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: 32px;
+  margin-top: var(--space-4);
+  color: var(--ink);
+  font-size: var(--step-small);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.tour-badge__pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  /* No tint fill: orange text keeps 4.5:1 only on the plain ground */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.tour-badge__text {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.tour-badge svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-badge:hover .tour-badge__text {
+    text-decoration-color: currentColor;
+  }
+
+  .tour-badge:hover svg {
+    transform: translate(1px, -1px);
+  }
+}
+
+/* History range switcher: the hero's segmented control, four options */
+.tour-range {
+  margin-top: var(--space-4);
+}
+
+.tour-range .ld-theme__option {
+  min-width: 52px;
+}
+
+/* Touch: full-size targets; the desktop look is unchanged */
+@media (pointer: coarse) {
+  .tour-range .ld-theme__option {
+    min-height: 44px;
+  }
+}
+
+/* Which range shows, from the switcher; 30 days when nothing else is picked or :has() is missing */
+.tp-range {
+  display: none;
+}
+
+.tp-range[data-range='30d'],
+.tour:has([data-range-input='1h']:checked) .tp-range[data-range='1h'],
+.tour:has([data-range-input='24h']:checked) .tp-range[data-range='24h'],
+.tour:has([data-range-input='7d']:checked) .tp-range[data-range='7d'] {
+  display: block;
+}
+
+.tour:has([data-range-input]:not([value='30d']):checked) .tp-range[data-range='30d'] {
+  display: none;
+}
+
+/* ---- Tiles in the list ------------------------------------------------------------------ */
+
+.tour-figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.tour-tile.ld {
+  --tile-pad-x: var(--space-5);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-5);
+  width: auto;
+  margin: 0;
+  padding: var(--space-6) var(--tile-pad-x);
+  overflow: hidden;
+  border-radius: var(--radius-popover);
+  background-color: var(--wallpaper-base);
+  background-image: var(--ld-wallpaper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.tour-tile::before,
+.tour-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.tour-tile::before {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: var(--ld-grain);
+}
+
+.tour-tile::after {
+  background: rgba(0, 0, 0, 0.3);
+  opacity: var(--ld-dim);
+}
+
+.tour-tile .tp {
+  width: min(var(--tour-pop-w), 100%);
+}
+
+.tour-tile .tf {
+  width: min(var(--img-w), 100%);
+}
+
+/* A window wider than the tile stays at 1x and hangs past the tile's left edge, as on the stage.
+   Narrower than that, it scales down whole instead. */
+@media (min-width: 1280px) {
+  .tour-tile--crop.ld {
+    justify-content: flex-start;
+  }
+
+  .tour-tile .tf[data-crop] {
+    flex: none;
+    width: var(--img-w);
+    margin-left: calc(-1 * (var(--crop) + var(--tile-pad-x)));
+  }
+}
+
+/* The HUD is a wide strip: centre it in the tile with some air */
+.tour-tile--hud {
+  align-items: center;
+  min-height: 240px;
+}
+
+/* ---- Popover: frame, scrolling middle, pinned tab row and footer ------------------------ */
+
+.tp {
+  /* One screenshot pixel at the drawn width (a popover shrinks on the narrowest phones) */
+  --u: calc(100cqw / var(--tour-pop-n));
+  /* The drawn picture, the frame around it, and how far the frame can scroll: --focus asks
+     for a card, this keeps the scroll inside the picture */
+  --pic-h: calc(var(--ih) * var(--u));
+  --fh: min(var(--frame-h), var(--pic-h));
+  --scroll: max(0px, min(calc(var(--focus, 0) * var(--u)), calc(var(--pic-h) - var(--fh))));
+
+  position: relative;
+  width: var(--tour-pop-w);
+  container-type: inline-size;
+}
+
+/* The popover material (material.css) is the frame; the captures are transparent over it */
+.tp-frame {
+  height: var(--fh);
+}
+
+.tp-shot img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+/* The scrolling middle: between the two bands, so the transparent copies never overlap */
+.tp-view {
+  position: absolute;
+  inset: calc(var(--tour-head) * var(--u)) 0 calc(var(--tour-foot) * var(--u));
+  overflow: hidden;
+}
+
+.tp-scroll {
+  margin-top: calc(-1 * var(--tour-head) * var(--u));
+  transform: translateY(calc(-1 * var(--scroll)));
+}
+
+/* The app keeps the icon row and the footer still while the cards scroll */
+.tp-pin {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.tp-pin--head {
+  top: 0;
+  height: calc(var(--tour-head) * var(--u));
+}
+
+.tp-pin--foot {
+  bottom: 0;
+  height: calc(var(--tour-foot) * var(--u));
+}
+
+.tp-pin--foot .tp-shot {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+/* ---- Floats: panels, the HUD and the Settings window ------------------------------------ */
+
+.tf {
+  position: relative;
+}
+
+.tf-shot img {
+  width: 100%;
+  height: auto;
+}
+
+/* The fan curve editor: a transparent capture on the popover material */
+.tf[data-kind='panel'] .tf-shot {
+  display: block;
+}
+
+/* The HUD and the window carry their own rounded, transparent corners. Their shadow is a
+   box-shadow on a box with the capture's corner radius (measured from the image's alpha:
+   34.3 px on the 1640 px wide window, 25.2 px on the HUD, both at 2x). A
+   `filter: drop-shadow()` over pictures this big leaves a patch of the page unpainted in WebKit.
+   Blur and strength are tuned to match the old drop-shadow pair (its blur was a standard deviation). */
+.tf[data-kind='window'] .tf-shot,
+.tf[data-kind='hud'] .tf-shot {
+  display: block;
+}
+
+.tf[data-kind='window'] .tf-shot img {
+  display: block;
+  border-radius: 2.09% / 2.8%;
+  box-shadow:
+    0 16px 60px rgba(0, 0, 0, 0.42),
+    0 0 0.5px rgba(0, 0, 0, 0.5);
+}
+
+/* The HUD capture sits on 8 pt of clear padding, so the shadow box is drawn inside it, as a
+   layer behind the picture (insets and radii are fractions of the picture, per capture) */
+.tf[data-kind='hud'] .tf-shot {
+  position: relative;
+}
+
+.tf[data-kind='hud'] .tf-shot img {
+  position: relative;
+  display: block;
+}
+
+.tf[data-kind='hud'] .tf-shot::before {
+  content: '';
+  position: absolute;
+  inset: var(--pad-y) var(--pad-x);
+  border-radius: var(--r-x) / var(--r-y);
+  box-shadow:
+    0 16px 60px rgba(0, 0, 0, 0.42),
+    0 0 0.5px rgba(0, 0, 0, 0.5);
+}
+
+.tf[data-kind='hud'] .tf-shot[data-shot='hud-grid'] {
+  --pad-x: 1.297%; /* 16 / 1234 */
+  --pad-y: 11.765%; /* 16 / 136 */
+  --r-x: 2.097%; /* 25.2 / 1202 */
+  --r-y: 24.23%; /* 25.2 / 104 */
+}
+
+.tf[data-kind='hud'] .tf-shot[data-shot='hud-list'] {
+  --pad-x: 3.34%; /* 16.5 / 494 */
+  --pad-y: 4.769%; /* 16.5 / 346 */
+  --r-x: 5.466%; /* 25.2 / 461 */
+  --r-y: 8.05%; /* 25.2 / 313 */
+}
+
+/* ---- Annotation chips (stage only) ------------------------------------------------------ */
+
+.tp-marks {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 0;
+}
+
+.tc {
+  position: absolute;
+  top: var(--py);
+  left: var(--px);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tc--left {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 4px), -50%);
+}
+
+.tc--right {
+  transform: translate(-4px, -50%);
+}
+
+.tc--top {
+  flex-direction: column-reverse;
+  transform: translate(-50%, calc(-100% + 4px));
+}
+
+.tc--top .tc__line {
+  width: 1px;
+  height: 22px;
+}
+
+.tc__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.tc__line {
+  flex: none;
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.tc__label {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ---- The pinned desktop (hidden until tour.ts pins it) ---------------------------------- */
+
+.tour__aside {
+  display: none;
+}
+
+/* Below 900px, or when the list is all there is: one column, tile under the copy */
+@media (min-width: 900px) {
+  .tour-step {
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-7);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .tour-step {
+    padding-block: var(--space-7);
+  }
+
+  .tour-tile.ld {
+    --tile-pad-x: var(--space-4);
+
+    gap: var(--space-4);
+    padding: var(--space-5) var(--tile-pad-x);
+  }
+}
+
+/* The desktop's column grows to its full size first (rail + gap + desktop); the copy takes the
+   rest, never under 240px */
+.tour.is-pinned .tour__body {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, calc(var(--tour-w) + 88px));
+  column-gap: clamp(var(--space-6), 4vw, var(--space-7));
+}
+
+.tour.is-pinned .tour-step {
+  display: flex;
+  align-items: center;
+  min-height: 80vh;
+  padding-block: var(--space-7);
+  border-top: 0;
+}
+
+.tour.is-pinned .tour-step:first-child {
+  min-height: calc(var(--tour-h) * var(--k, 1) + 24px);
+  align-items: flex-start;
+  padding-top: 0;
+}
+
+.tour.is-pinned .tour-step:last-child {
+  min-height: calc(var(--tour-h) * var(--k, 1) + 24px);
+  align-items: flex-end;
+  padding-bottom: 0;
+}
+
+/* About to pin (JS on, wide, motion allowed): the tiles wait unloaded for the desktop */
+.tour[data-armed]:not(.is-pinned) .tour-figure {
+  display: none;
+}
+
+/* The step's own tile moves to the desktop; it stays in the accessibility tree */
+.tour.is-pinned .tour-figure {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tour.is-pinned .tour-step[data-current] .tour-step__n {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.tour.is-pinned .tour__aside {
+  display: block;
+}
+
+.tour__sticky {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: var(--space-5);
+}
+
+/* Instrument rail: a hairline, a tick per step, a sliding accent marker and the step count */
+.tour-rail {
+  --slot: calc(var(--tour-h) * var(--k, 1) / var(--tour-n));
+
+  position: relative;
+  height: calc(var(--tour-h) * var(--k, 1));
+}
+
+.tour-rail ol {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-shadow: inset 1px 0 var(--line);
+}
+
+.tour-rail li {
+  flex: 1;
+}
+
+.tour-rail a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.tour-rail__tick {
+  width: 8px;
+  height: 1px;
+  background: var(--ink-2);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-rail a:hover .tour-rail__tick {
+    transform: scaleX(1.75);
+    background: var(--ink);
+  }
+}
+
+.tour-rail__marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--slot);
+  pointer-events: none;
+  transform: translateY(calc(var(--active, 0) * var(--slot)));
+  transition: transform var(--dur-float) var(--ease-out);
+}
+
+.tour-rail__bar {
+  width: 2px;
+  height: 20px;
+  margin-left: -0.5px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.tour-rail__count {
+  color: var(--ink);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* Narrow desktops: a slimmer rail (the step's own index still shows the count) */
+@media (max-width: 1099.98px) {
+  .tour__sticky {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: var(--space-4);
+  }
+
+  .tour-rail__count {
+    display: none;
+  }
+}
+
+/* The desktop: fixed size, scaled to the column */
+.tour-stage {
+  min-width: 0;
+}
+
+.tour-stage__fit {
+  width: calc(var(--tour-w) * var(--k, 1));
+  height: calc(var(--tour-h) * var(--k, 1));
+}
+
+.tour-desk.ld {
+  width: var(--tour-w);
+  margin: 0;
+  transform: scale(var(--k, 1));
+  transform-origin: 0 0;
+}
+
+.tour-screen.ld-screen {
+  height: var(--tour-h);
+}
+
+.tour-screen .ld-system {
+  flex: 1 1 auto;
+}
+
+.tour-screen .ld-menu {
+  display: none;
+}
+
+.tour-screen .ld-item[data-on]::before {
+  background: var(--ld-hl);
+}
+
+.tour-stage__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--step-small);
+  line-height: 1.4;
+}
+
+.tour-stage__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---- Scenes on the stage ---------------------------------------------------------------- */
+
+.tour-layer {
+  --frame-h: var(--tour-frame);
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 120ms var(--ease-out),
+    visibility 0s linear 120ms;
+}
+
+.tour-layer[data-active] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--dur-swap) var(--ease-out) 50ms;
+}
+
+.tour-layer .tp {
+  position: absolute;
+  top: var(--top, var(--tour-pop-top));
+  /* tour.ts sets --x under the anchor item; until then, against the right edge */
+  left: var(--left, var(--x, calc(var(--tour-w) - var(--tour-pop-w) - 8px)));
+  z-index: var(--z, 1);
+}
+
+/* The camera move: a scene's popover arrives at its top, then scrolls to the step's card.
+   Leaving, it snaps back only once it has faded out. */
+.tour-layer .tp-scroll,
+.tour-layer .tp-marks {
+  transform: none;
+  transition: transform 0s linear var(--dur-swap);
+}
+
+.tour-layer[data-active] .tp-scroll,
+.tour-layer[data-active] .tp-marks {
+  transform: translateY(calc(-1 * var(--scroll)));
+  transition: transform var(--dur-camera) var(--ease-out) 60ms;
+}
+
+.tour-layer .tf {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  z-index: var(--z, 1);
+  width: var(--w, var(--img-w));
+  opacity: 0;
+  transition:
+    opacity 0s linear var(--dur-swap),
+    transform 0s linear var(--dur-swap);
+}
+
+.tour-layer .tf[data-enter='up'] {
+  transform: translateY(12px);
+}
+
+.tour-layer .tf[data-enter='left'] {
+  transform: translateX(16px);
+}
+
+.tour-layer[data-active] .tf {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-float) var(--ease-out) 40ms,
+    transform var(--dur-float) var(--ease-out) 40ms;
+}
+
+/* Chips trail the camera slightly: they fade in over its last moments (done by ~340ms) */
+.tour-layer .tc {
+  opacity: 0;
+  transition: opacity 0s;
+}
+
+.tour-layer[data-active] .tc {
+  opacity: 1;
+  transition: opacity var(--dur-press) var(--ease-out) calc(var(--dur-camera) - 40ms);
+}

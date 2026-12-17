@@ -1,0 +1,40 @@
+---
+/**
+ * Preloads the popover the hero opens with, once per colour scheme. The page holds both themed
+ * shots (the demo's theme switch needs them), but a visitor sees only the one for their scheme:
+ * light is eager in the markup, while the dark one is lazy there (an eager copy would be fetched
+ * by every light visitor too). The media-gated preload gives each scheme's visible shot high
+ * priority and starts it from the head. The srcset strings match Shot.astro's, so the image
+ * reuses the preloaded file.
+ */
+import { shotSources } from '../../lib/shots';
+import type { Locale } from '../../i18n';
+import { DEFAULT_ITEM, MENUBAR_ITEMS } from './menubar-items';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const shot = MENUBAR_ITEMS.find((item) => item.id === DEFAULT_ITEM)!.shot;
+const sources = shotSources(shot, locale);
+const schemes = [
+  { scheme: 'light', files: sources.light },
+  { scheme: 'dark', files: sources.dark },
+] as const;
+---
+
+{
+  schemes.map(({ scheme, files }) => (
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href={files.x1.src}
+      imagesrcset={`${files.x1.src} 1x, ${files.x2.src} 2x`}
+      media={`(prefers-color-scheme: ${scheme})`}
+      fetchpriority="high"
+      data-hero-preload={scheme}
+    />
+  ))
+}

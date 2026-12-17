@@ -1,0 +1,60 @@
+{
+  "asOf": "2026-12-11",
+  "columns": ["AtoBar", "Activity Monitor", "Stats", "iStat Menus"],
+  "rows": [
+    {
+      "key": "price",
+      "cells": ["freeGpl", "included", "freeMit", "paidTrial"],
+      "sources": [
+        "https://support.apple.com/guide/mac-help/apps-on-your-mac-mchl110b00b7/mac",
+        "https://mac-stats.com/",
+        "https://bjango.com/mac/istatmenus/"
+      ]
+    },
+    {
+      "key": "menuBar",
+      "cells": ["yes", "noDockWindow", "yes", "yes"],
+      "sources": [
+        "https://support.apple.com/guide/activity-monitor/view-cpu-activity-actmntr43452/mac",
+        "https://mac-stats.com/",
+        "https://bjango.com/mac/istatmenus/"
+      ]
+    },
+    {
+      "key": "sensors",
+      "cells": ["yes", "no", "yes", "yes"],
+      "sources": [
+        "https://support.apple.com/guide/activity-monitor/toc",
+        "https://github.com/exelban/stats",
+        "https://bjango.com/mac/istatmenus/"
+      ]
+    },
+    {
+      "key": "fanControl",
+      "cells": ["withHelper", "no", "legacy", "yes"],
+      "sources": [
+        "https://support.apple.com/guide/activity-monitor/toc",
+        "https://github.com/exelban/stats",
+        "https://bjango.com/mac/istatmenus/"
+      ]
+    },
+    {
+      "key": "timeWeather",
+      "cells": ["yes", "no", "clockCalendar", "weatherSixMonths"],
+      "sources": [
+        "https://support.apple.com/guide/activity-monitor/toc",
+        "https://mac-stats.com/",
+        "https://bjango.com/mac/istatmenus/"
+      ]
+    },
+    {
+      "key": "macos",
+      "cells": ["macos135", "builtIn", "macos12", "macos135"],
+      "sources": [
+        "https://support.apple.com/guide/mac-help/apps-on-your-mac-mchl110b00b7/mac",
+        "https://github.com/exelban/stats",
+        "https://bjango.com/mac/istatmenus/"
+      ]
+    }
+  ]
+}

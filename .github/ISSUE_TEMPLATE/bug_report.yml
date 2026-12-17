@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in AtoBar does not work as expected.
+labels: [bug]
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: I can reproduce this on the latest AtoBar release.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Sensors menu
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AtoBar version
+      description: Settings > About.
+      placeholder: "1.0.0 (1)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "macOS 15.2"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and chip
+      description: Apple menu > About This Mac.
+      placeholder: "MacBook Pro 14-inch 2023, M3 Pro"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How you installed AtoBar
+      options:
+        - Release DMG
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: Optional. Drag images here.

@@ -1,0 +1,20 @@
+{
+  "tag_name": "v9.8.7",
+  "published_at": "2026-11-30T10:00:00Z",
+  "html_url": "https://github.com/loc-dp/atobar/releases/tag/v9.8.7",
+  "assets": [
+    {
+      "name": "AtoBar.dmg",
+      "size": 4321000,
+      "download_count": 12345,
+      "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "browser_download_url": "https://github.com/loc-dp/atobar/releases/download/v9.8.7/AtoBar.dmg"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 80,
+      "download_count": 3,
+      "browser_download_url": "https://github.com/loc-dp/atobar/releases/download/v9.8.7/SHA256SUMS.txt"
+    }
+  ]
+}

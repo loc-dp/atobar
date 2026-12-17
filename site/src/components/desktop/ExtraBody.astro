@@ -1,0 +1,121 @@
+---
+/**
+ * What one AtoBar menu extra draws (graph glyph plus value), at the screenshots' centre values.
+ * Shared by the live desktop's tablist and the scroll tour's static menu bar; the data-* hooks
+ * are what desktop.ts walks, and are inert anywhere it is not initialised.
+ */
+import type { Locale } from '../../i18n';
+import { CPU_CORES, GPU_SPARK, MENUBAR_ITEMS, type MenubarItem, type MenubarItemId } from './menubar-items';
+import { sparkline, walkHistory } from './walk';
+
+interface Props {
+  item: MenubarItem;
+  locale: Locale;
+}
+
+const { item, locale } = Astro.props;
+
+// The tiny caption over a value, as the app draws it (English abbreviations in every language).
+const LABELS: Partial<Record<MenubarItemId, string>> = {
+  cpu: 'CPU',
+  gpu: 'GPU',
+  memory: 'MEM',
+  disks: 'DISK',
+  sensors: 'TEMP',
+};
+
+const gpu = MENUBAR_ITEMS.find((i) => i.id === 'gpu')!;
+const spark = sparkline(
+  walkHistory({ center: gpu.center, spread: gpu.spread, seed: GPU_SPARK.seed }, GPU_SPARK.points).values,
+  GPU_SPARK.width,
+  GPU_SPARK.height,
+  GPU_SPARK.max,
+);
+
+const text = item.format(item.center, locale);
+const second = item.secondary ? item.format(item.secondary.center, locale) : undefined;
+const label = LABELS[item.id];
+---
+
+<span class="ld-item__body" aria-hidden="true">
+  {
+    item.id === 'cpu' && (
+      <span class="ld-bars">
+        {CPU_CORES.map((core) => (
+          <span class="ld-bar">
+            <span class="ld-bar__fill" data-core style={`transform: scaleY(${(core / 100).toFixed(3)})`} />
+          </span>
+        ))}
+      </span>
+    )
+  }
+  {
+    item.id === 'gpu' && (
+      <svg class="ld-spark" viewBox={`0 0 ${GPU_SPARK.width} ${GPU_SPARK.height}`} preserveAspectRatio="none">
+        <path class="ld-spark__area" data-spark="area" d={spark.area} />
+        <path class="ld-spark__line" data-spark="line" d={spark.line} />
+      </svg>
+    )
+  }
+  {
+    (item.id === 'memory' || item.id === 'disks') && (
+      <svg class="ld-ring" viewBox="0 0 20 20">
+        <circle class="ld-ring__track" cx="10" cy="10" r="7.25" />
+        <circle
+          class="ld-ring__fill"
+          cx="10"
+          cy="10"
+          r="7.25"
+          pathLength="100"
+          stroke-dasharray={`${item.center} 100`}
+          transform="rotate(-90 10 10)"
+          data-ring={item.id}
+        />
+      </svg>
+    )
+  }
+  {
+    item.id === 'power' && (
+      <svg class="ld-battery" viewBox="0 0 24 12">
+        <rect class="ld-battery__case" x="0.75" y="0.75" width="20.5" height="10.5" rx="3.25" />
+        <rect class="ld-battery__level" x="2.5" y="2.5" width={(17 * item.center) / 100} height="7" rx="1.75" />
+        <path class="ld-battery__nub" d="M22.5 4.25c.8.3 1.25.9 1.25 1.75s-.45 1.45-1.25 1.75z" />
+      </svg>
+    )
+  }
+  {
+    item.id === 'weather' && (
+      <svg class="ld-weather" viewBox="0 0 20 16">
+        <g class="ld-weather__sun">
+          <circle cx="12.5" cy="5.5" r="2.6" />
+          <path d="M12.5.4v1.5M16.1 1.9l-1 1.1M17.6 5.5h-1.5M8.9 1.9l1 1.1" />
+        </g>
+        <path
+          class="ld-weather__cloud"
+          d="M4.6 15.2h8.2a3.3 3.3 0 0 0 .4-6.6 4.4 4.4 0 0 0-8.3 1.3 2.7 2.7 0 0 0-.3 5.3z"
+        />
+      </svg>
+    )
+  }
+  {
+    item.id === 'network' ? (
+      <span class="ld-net">
+        <span class="ld-net__row">
+          <span class="ld-net__arrow ld-net__arrow--down" />
+          <span class="ld-value ld-value--rate" data-value={item.id}>{text}</span>
+        </span>
+        <span class="ld-net__row">
+          <span class="ld-net__arrow ld-net__arrow--up" />
+          <span class="ld-value ld-value--rate" data-value2={item.id}>{second}</span>
+        </span>
+      </span>
+    ) : label ? (
+      <span class="ld-stack">
+        <span class="ld-label" translate="no">{label}</span>
+        <span class="ld-value" data-value={item.id}>{text}</span>
+      </span>
+    ) : (
+      <span class="ld-value ld-value--solo" data-value={item.id}>{text}</span>
+    )
+  }
+</span>
