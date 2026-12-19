@@ -401,6 +401,12 @@ public struct HUDPreferences: Codable, Equatable, Sendable {
     }
 }
 
+/// The two views of the Network popover's ports card.
+public enum PortsView: String, Codable, CaseIterable, Sendable {
+    case projects
+    case ports
+}
+
 public struct AppSettings: Codable, Equatable, Sendable {
     public var hasCompletedSetup: Bool = false
     public var sampleIntervalSeconds: TimeInterval = 1.0
@@ -429,6 +435,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var lastUpdateCheck: Date?
     /// Ports pinned to the top of the Network popover's listening-ports card, in the order pinned.
     public var pinnedPorts: [UInt16] = []
+    /// What the Network popover's ports card shows.
+    public var portsView: PortsView = .projects
     /// Battery control choices. Off until the user turns it on, also for configs written before it existed.
     public var battery: BatteryPreferences = BatteryPreferences()
 
@@ -470,6 +478,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         var seenPorts = Set<UInt16>()
         pinnedPorts = c.lossyArray(.pinnedPorts, default: pinnedPorts, report: report)
             .filter { seenPorts.insert($0).inserted }
+        portsView = c.lenient(.portsView, default: portsView, report: report)
         battery = c.lenient(.battery, default: battery, report: report)
     }
 

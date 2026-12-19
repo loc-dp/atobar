@@ -145,7 +145,7 @@ final class PortStopState: ObservableObject {
         entries[id] = entry
     }
 
-    private static func confirmForce(name: String) -> Bool {
+    static func confirmForce(name: String) -> Bool {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.alertStyle = .warning
@@ -158,40 +158,93 @@ final class PortStopState: ObservableObject {
 
 /// Ports on this Mac that something is listening on, with Open, Copy and Stop per row. Pinned
 /// ports come first and stay listed while nothing listens on them.
+///
+/// With projects found it offers a second view that groups them; see `ProjectsList`.
 struct ListeningPortsCard: View {
     let ports: [ListeningPort]
+    let projects: ProjectList?
     let pinned: [UInt16]
+    let capacity: CapacityBase
+    @Binding var view: PortsView
     let togglePin: (UInt16) -> Void
     @StateObject private var stopState: PortStopState
+    @StateObject private var projectState: ProjectStopState
 
-    init(ports: [ListeningPort], pinned: [UInt16], togglePin: @escaping (UInt16) -> Void, docker: DockerClient) {
+    init(
+        ports: [ListeningPort], projects: ProjectList?, pinned: [UInt16], capacity: CapacityBase,
+        view: Binding<PortsView>, togglePin: @escaping (UInt16) -> Void, docker: DockerClient
+    ) {
         self.ports = ports
+        self.projects = projects
         self.pinned = pinned
+        self.capacity = capacity
+        _view = view
         self.togglePin = togglePin
         _stopState = StateObject(wrappedValue: PortStopState(docker: docker))
+        _projectState = StateObject(wrappedValue: ProjectStopState(stopper: ProjectStopper(docker: docker)))
+    }
+
+    /// nil when there is nothing to group: the card is then the plain list of ports. The result of
+    /// the last project stopped still counts.
+    private var grouped: ProjectList? {
+        guard let projects, !projects.projects.isEmpty || !projectState.entries.isEmpty else { return nil }
+        return projects
     }
 
     var body: some View {
-        PopoverCard(title: "Listening ports") {
-            VStack(spacing: 4) {
-                ForEach(PinnedPorts.merge(scan: ports, pinned: pinned)) { entry in
-                    if let row = entry.row {
-                        PortRow(row: row, isPinned: entry.isPinned, state: stopState) { togglePin(entry.port) }
-                    } else {
-                        IdlePinnedRow(port: entry.port) { togglePin(entry.port) }
-                    }
+        PopoverCard(title: grouped == nil ? "Listening ports" : nil) {
+            if let grouped {
+                header
+                if view == .projects {
+                    ProjectsList(list: grouped, capacity: capacity, state: projectState) { view = .ports }
+                } else {
+                    portList
                 }
+            } else {
+                portList
             }
-            Text("Shows ports opened by your user account.")
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
         }
         .onAppear { stopState.prune(rows: ports) }
         .onChange(of: ports) { stopState.prune(rows: $0) }
     }
+
+    private var header: some View {
+        HStack {
+            Text(L("Running").uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(0.5)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            Picker("", selection: $view) {
+                Text("Projects").tag(PortsView.projects)
+                Text("Ports").tag(PortsView.ports)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .controlSize(.mini)
+            .fixedSize()
+            .accessibilityLabel(L("Running"))
+        }
+    }
+
+    @ViewBuilder
+    private var portList: some View {
+        VStack(spacing: 4) {
+            ForEach(PinnedPorts.merge(scan: ports, pinned: pinned)) { entry in
+                if let row = entry.row {
+                    PortRow(row: row, isPinned: entry.isPinned, state: stopState) { togglePin(entry.port) }
+                } else {
+                    IdlePinnedRow(port: entry.port) { togglePin(entry.port) }
+                }
+            }
+        }
+        Text("Shows ports opened by your user account.")
+            .font(.system(size: 10))
+            .foregroundStyle(.secondary)
+    }
 }
 
-private func portBadge(_ text: String) -> some View {
+func portBadge(_ text: String) -> some View {
     Text(verbatim: text)
         .font(.system(size: 9, weight: .medium))
         .foregroundStyle(.secondary)

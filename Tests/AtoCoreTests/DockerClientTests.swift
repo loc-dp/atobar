@@ -67,6 +67,49 @@ final class DockerClientTests: XCTestCase {
         XCTAssertEqual(c[1].ports, [])
     }
 
+    func testParseComposeFolder() throws {
+        let json = #"[{"Id":"a","Labels":{"com.docker.compose.project.working_dir":"/Users/me/shop"}},{"Id":"b","Labels":{}},{"Id":"c","Labels":null},{"Id":"d","Labels":{"com.docker.compose.project.working_dir":"shop"}}]"#
+        XCTAssertEqual(try DockerAPI.parseContainers(Data(json.utf8)).map(\.composeFolder), ["/Users/me/shop", nil, nil, nil])
+    }
+
+    func testParseMemoryLeavesTheFileCacheOut() {
+        func parse(_ json: String) -> UInt64? { DockerAPI.parseMemory(Data(json.utf8)) }
+        XCTAssertEqual(parse(#"{"memory_stats":{"usage":100,"stats":{"inactive_file":30}}}"#), 70)
+        XCTAssertEqual(parse(#"{"memory_stats":{"usage":100,"stats":{"total_inactive_file":40,"inactive_file":30}}}"#), 60)
+        XCTAssertEqual(parse(#"{"memory_stats":{"usage":100}}"#), 100)
+        XCTAssertEqual(parse(#"{"memory_stats":{"usage":10,"stats":{"inactive_file":30}}}"#), 10)
+        XCTAssertNil(parse(#"{"memory_stats":{}}"#))
+        XCTAssertNil(parse("x"))
+    }
+
+    func testMemoryIsCachedAndAsksOnlyForValidIDs() async throws {
+        let transport = FakeDockerTransport(status: 200, body: #"{"memory_stats":{"usage":64}}"#)
+        let clock = Clock(Date(timeIntervalSince1970: 0))
+        let client = DockerClient(transport: transport, now: { clock.now })
+        XCTAssertEqual(client.memory(for: ["abc", "../x"]), [:])
+        for _ in 0..<200 where client.memory(for: ["abc", "../x"]).isEmpty { try await Task.sleep(nanoseconds: 5_000_000) }
+        XCTAssertEqual(client.memory(for: ["abc", "../x"]), ["abc": 64])
+        XCTAssertEqual(transport.requests.map(\.path), ["/containers/abc/stats?stream=false&one-shot=true"])
+        XCTAssertEqual(transport.requests.map(\.method), ["GET"])
+        clock.advance(11)
+        _ = client.memory(for: ["abc"])
+        for _ in 0..<200 where transport.requests.count < 2 { try await Task.sleep(nanoseconds: 5_000_000) }
+        XCTAssertEqual(transport.requests.count, 2)
+    }
+
+    func testMemoryKeepsTheLastReadingWhenAnAnswerIsLate() async throws {
+        let transport = FakeDockerTransport(status: 200, body: #"{"memory_stats":{"usage":64}}"#)
+        let clock = Clock(Date(timeIntervalSince1970: 0))
+        let client = DockerClient(transport: transport, now: { clock.now })
+        for _ in 0..<200 where client.memory(for: ["abc"]).isEmpty { try await Task.sleep(nanoseconds: 5_000_000) }
+        transport.setReply(nil)
+        clock.advance(11)
+        _ = client.memory(for: ["abc"])
+        for _ in 0..<200 where transport.requests.count < 2 { try await Task.sleep(nanoseconds: 5_000_000) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(client.memory(for: ["abc"]), ["abc": 64])
+    }
+
     func testParseSkipsPortWithoutPublicPort() throws {
         let json = #"[{"Id":"abc","Names":["/db"],"Image":"postgres","Ports":[{"PrivatePort":5432,"Type":"tcp"}]}]"#
         let c = try DockerAPI.parseContainers(Data(json.utf8))
@@ -206,7 +249,7 @@ final class DockerClientTests: XCTestCase {
         XCTAssertTrue(ok)
         XCTAssertEqual(notModified.requests.first?.method, "POST")
         XCTAssertEqual(notModified.requests.first?.path, "/containers/abc123/stop")
-        XCTAssertEqual(notModified.requests.first?.timeout, 15)
+        XCTAssertEqual(notModified.requests.first?.timeout, 45)
 
         let failing = DockerClient(transport: FakeDockerTransport(status: 500))
         let failed = await failing.stop(containerID: "abc123")

@@ -125,6 +125,8 @@ public struct ProcessPass: Sendable {
     public let names: [Int32: String]
     /// Every sampled process's identity, for filling rows that carry a PID (the network list).
     public let identities: [Int32: ProcessIdentity]
+    /// Every sampled process's use, for the projects of the ports card.
+    public let rates: [Int32: ProcessRates]
     /// Matches for the query the pass was asked for; nil without one.
     public let search: ProcessSearchResult?
 
@@ -134,8 +136,10 @@ public struct ProcessPass: Sendable {
         topDisk: [ProcessGroup],
         names: [Int32: String],
         identities: [Int32: ProcessIdentity] = [:],
+        rates: [Int32: ProcessRates] = [:],
         search: ProcessSearchResult? = nil
     ) {
+        self.rates = rates
         self.topCPU = topCPU
         self.topMemory = topMemory
         self.topDisk = topDisk
@@ -252,11 +256,11 @@ public final class ProcessSampler: @unchecked Sendable {
         let elapsed = lastPassUptime.map { now - $0 } ?? 0
         lastPassUptime = now
 
-        let (groups, names, identities) = pass(&tracker, elapsed: elapsed)
+        let (groups, names, identities, rates) = pass(&tracker, elapsed: elapsed)
         let lists = ProcessPass.make(groups: groups)
         return ProcessPass(
             topCPU: lists.topCPU, topMemory: lists.topMemory, topDisk: lists.topDisk,
-            names: names, identities: identities,
+            names: names, identities: identities, rates: rates,
             search: ProcessSearch.results(groups: groups, query: searchQuery)
         )
         #else
@@ -274,7 +278,7 @@ public final class ProcessSampler: @unchecked Sendable {
         let now = ProcessInfo.processInfo.systemUptime
         let elapsed = lastUsageUptime.map { now - $0 } ?? 0
         lastUsageUptime = now
-        let (groups, _, _) = pass(&usageTracker, elapsed: elapsed)
+        let (groups, _, _, _) = pass(&usageTracker, elapsed: elapsed)
         guard Self.isUsableUsageSpan(elapsed) else { return nil }
         return AppUsageKind.lists(groups: groups, cores: ProcessInfo.processInfo.activeProcessorCount)
         #else
@@ -290,7 +294,7 @@ public final class ProcessSampler: @unchecked Sendable {
     /// Call with `lock` held.
     private func pass(
         _ baseline: inout ProcessDeltaTracker, elapsed: TimeInterval
-    ) -> (groups: [ProcessGroup], names: [Int32: String], identities: [Int32: ProcessIdentity]) {
+    ) -> (groups: [ProcessGroup], names: [Int32: String], identities: [Int32: ProcessIdentity], rates: [Int32: ProcessRates]) {
         var timebase = mach_timebase_info_data_t()
         mach_timebase_info(&timebase)
 
@@ -330,7 +334,7 @@ public final class ProcessSampler: @unchecked Sendable {
         pidNames = names
 
         let groups = ProcessGrouping.groups(members, bundleInfo: ProcessAppResolver.info(bundlePath:))
-        return (groups, names, identities)
+        return (groups, names, identities, Dictionary(rates.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first }))
     }
     #endif
 

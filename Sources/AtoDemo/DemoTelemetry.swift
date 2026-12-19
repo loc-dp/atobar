@@ -185,6 +185,18 @@ public enum DemoTelemetry {
                 projectFolder: nil, stack: .postgres
             )
         ]
+        func process(_ pid: Int32) -> ProjectItem.Kind {
+            .process(pid: pid, startTime: 0, uid: 501, executablePath: nil)
+        }
+        n.projects = ProjectList(projects: [
+            ProjectUsage(id: "~/Code/demo-app", name: "demo-app", items: [
+                ProjectItem(kind: process(48_213), name: "web", badge: "Next.js", ports: [3000], opensInBrowser: true,
+                            memoryBytes: 612_000_000, cpuPercent: 9),
+                ProjectItem(kind: .container(id: "demo0000db01"), name: "demo-db", badge: "Docker", ports: [5432],
+                            memoryBytes: 96_000_000),
+                ProjectItem(kind: process(48_220), name: "worker", badge: "Node", memoryBytes: 188_000_000, cpuPercent: 5)
+            ])
+        ])
         return n
     }
 

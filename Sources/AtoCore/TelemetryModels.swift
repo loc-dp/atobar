@@ -354,6 +354,9 @@ public struct NetworkSample: Codable, Equatable, Sendable {
     public var topProcesses: [ProcessStat] = []
     /// The user's listening TCP ports; nil unless the Network popover is open.
     public var listeningPorts: [ListeningPort]? = nil
+    /// The same ports by project; nil unless the Network popover is open. Memory and CPU are filled in
+    /// only while the card shows projects.
+    public var projects: ProjectList? = nil
 
     public init() {}
 }

@@ -12,13 +12,13 @@
     "popover-gpu": "Cửa sổ chi tiết GPU: biểu đồ mức sử dụng, xung nhịp, công suất, tốc độ khung hình và bộ nhớ đồ hoạ đang dùng.",
     "popover-memory": "Cửa sổ chi tiết bộ nhớ: bộ nhớ đang được dùng thế nào, biểu đồ áp lực bộ nhớ và các tiến trình dùng nhiều nhất.",
     "popover-disks": "Cửa sổ chi tiết ổ đĩa: biểu đồ đọc và ghi trực tiếp, các ứng dụng đọc ghi nhiều nhất và dung lượng trống từng ổ.",
-    "popover-network": "Cửa sổ chi tiết mạng: biểu đồ tải xuống và tải lên, biểu đồ độ trễ và chi tiết tín hiệu Wi-Fi.",
+    "popover-network": "Cửa sổ chi tiết mạng: biểu đồ tải xuống và tải lên, các dự án đang chạy và biểu đồ độ trễ.",
     "popover-sensors": "Cửa sổ chi tiết cảm biến: đồng hồ nhiệt độ CPU, nút chuyển chế độ quạt, tốc độ quạt trực tiếp và lịch sử nhiệt độ.",
     "popover-power": "Cửa sổ chi tiết pin: mức pin, thẻ Sạc với thanh giới hạn, luồng điện, biểu đồ mức pin và tình trạng pin.",
     "popover-time": "Cửa sổ chi tiết thời gian: lịch, giờ bình minh và hoàng hôn, đồng hồ thế giới và sự kiện sắp tới.",
     "popover-weather": "Cửa sổ chi tiết thời tiết: thời tiết hiện tại, dự báo theo giờ và dự báo năm ngày tới.",
     "popover-cpu-processes": "Cửa sổ chi tiết CPU cuộn tới các tiến trình dùng CPU nhiều nhất, mỗi tiến trình có biểu đồ nhỏ riêng.",
-    "popover-network-ports": "Cửa sổ chi tiết mạng cuộn tới trạng thái kết nối, các cổng đang lắng nghe kèm nút dừng và các ứng dụng dùng mạng nhiều nhất.",
+    "popover-network-ports": "Cửa sổ chi tiết mạng cuộn tới một dự án đang chạy: máy chủ web, container cơ sở dữ liệu, worker và nút Tắt dự án.",
     "popover-sensors-fans": "Cửa sổ chi tiết cảm biến cuộn tới chế độ quạt, tốc độ từng quạt, lịch sử tốc độ quạt và lịch sử nhiệt độ.",
     "popover-power-devices": "Cửa sổ chi tiết pin cuộn tới biểu đồ mức pin, tình trạng pin, công suất hệ thống và pin phụ kiện Bluetooth.",
     "history-cpu-1h": "Lịch sử mức dùng CPU trong một giờ qua, chọn bằng nút chuyển khoảng thời gian.",
@@ -119,12 +119,12 @@
       "chip": "Gộp theo ứng dụng"
     },
     "ports": {
-      "title": "Cổng nào đang lắng nghe, và của ai.",
-      "body": "Cổng đang lắng nghe cho biết dự án hoặc container đứng sau, nếu có. Dừng máy chủ dev bị bỏ quên ngay trong cửa sổ chi tiết.",
-      "fact1": "Dự án hoặc container đứng sau",
+      "title": "Đang chạy gì, xem theo từng dự án.",
+      "body": "Máy chủ dev, worker và container được gom theo dự án, kèm cổng và bộ nhớ đang dùng. Dừng riêng một cổng, hoặc tắt cả dự án cùng lúc.",
+      "fact1": "Gom theo thư mục dự án",
       "fact2": "Docker Desktop, OrbStack, Colima",
-      "fact3": "Dừng tiến trình giữ cổng",
-      "chip": "Dự án đứng sau cổng"
+      "fact3": "Dừng một cổng, hoặc cả dự án",
+      "chip": "Gom theo dự án"
     },
     "history": {
       "title": "Lịch sử lưu đến 30 ngày.",

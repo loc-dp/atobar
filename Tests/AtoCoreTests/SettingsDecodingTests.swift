@@ -132,6 +132,7 @@ final class SettingsDecodingTests: XCTestCase {
         s.checkUpdatesWeekly = true
         s.lastUpdateCheck = Date(timeIntervalSinceReferenceDate: 700_000_000)
         s.pinnedPorts = [5432, 3000]
+        s.portsView = .ports
 
         s.theme.colorPreset = .purple
         s.theme.customHexColor = 0x112233

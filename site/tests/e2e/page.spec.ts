@@ -77,15 +77,15 @@ for (const { path, lang } of PAGES) {
       expect(fragments.filter((f) => !ids.includes(decodeURIComponent(f)))).toEqual([]);
       // Every picture that is on the page has loaded (lazy ones too, after the scroll). The pinned
       // tour hides its list tiles (1px, for screen readers) and draws the same files on its stage.
-      await page.waitForLoadState('networkidle');
-      const broken = await page.evaluate(() =>
+      // Polled: 'networkidle' was already reached before the scroll, so it does not wait for them.
+      const broken = () => page.evaluate(() =>
         [...document.querySelectorAll('img')]
           .filter((img) => img.offsetParent !== null && img.getBoundingClientRect().width > 0)
           .filter((img) => !img.closest('.is-pinned .tour-figure'))
           .filter((img) => !(img.complete && img.naturalWidth > 0))
           .map((img) => img.currentSrc || img.src),
       );
-      expect(broken).toEqual([]);
+      await expect.poll(broken).toEqual([]);
     });
 
     test('puts every asset, font, image URL and the sitemap link under /atobar/', async ({ page }) => {

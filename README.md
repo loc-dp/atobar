@@ -29,7 +29,7 @@
 </p>
 
 <a href="https://loc-dp.github.io/atobar/">
-  <img src="docs/images/hero.png" alt="AtoBar menu bar, Listening Ports, CPU, Battery popovers, and Floating HUD" width="920" />
+  <img src="docs/images/hero.png" alt="AtoBar menu bar, running projects, CPU, Battery popovers, and Floating HUD" width="920" />
 </a>
 
 <sub>100% free and open source under GNU GPLv3 — no accounts, no telemetry, no paywalled Pro tier.</sub>
@@ -43,7 +43,7 @@
 | Pillar | What you get |
 | --- | --- |
 | **Menu bar & popovers** | 9 modular items (**CPU, GPU, Memory, Disks, Network, Sensors, Power, Time, Weather**) rendered as text, sparklines, bars, or pies in your choice of colors. |
-| **Developer tools** | **Listening TCP ports** with the project folder (`cwd`) or container behind each port, **Docker / OrbStack / Colima / Podman** containers, pinned ports, one-click **Stop**, and app-grouped process search & quit/force quit. |
+| **Developer tools** | **Running projects**: dev servers, workers and **Docker / OrbStack / Colima / Podman** containers grouped by project folder, with their ports and memory, and one button to stop the whole project. Switch to the flat list of **listening TCP ports** to open, pin or stop a single one, plus app-grouped process search & quit/force quit. |
 | **Battery control** | Optional battery charge limiting (**Apple PowerUI 80–100%** + **Direct SMC 20–100%**), **Sailing**, **Run on the charger**, Top Up, Discharge, Calibration, Heat Protection, MagSafe LED, Schedules, `atobar://` control links, and Bluetooth accessory batteries. |
 | **Hardware & fans** | Per-core P/E CPU load, GPU & package power, SMC temperatures & fan RPM, SSD S.M.A.R.T. health, plus optional **one-click bundled fan control** with presets and custom curves. |
 | **30-day local history** | Long-term SQLite history stored locally on your Mac. Click any spike on the 24h, 7d, or 30d CPU, memory, or temperature chart to see the apps behind it, or export to CSV. |
@@ -56,7 +56,7 @@
 
 <div align="center">
   <a href="https://loc-dp.github.io/atobar/">
-    <img src="docs/images/preview.webp" alt="AtoBar animated preview showing menu bar popovers, one-click port stop, battery charge limit, custom fan curves, spike history, and Light/Dark themes" width="880" />
+    <img src="docs/images/preview.webp" alt="AtoBar animated preview showing menu bar popovers, stopping a whole project, battery charge limit, custom fan curves, spike history, and Light/Dark themes" width="880" />
   </a>
   <br />
   <sub>Click to try the interactive menu bar demo on <a href="https://loc-dp.github.io/atobar/">loc-dp.github.io/atobar</a> (<a href="https://loc-dp.github.io/atobar/vi/">Tiếng Việt</a>).</sub>

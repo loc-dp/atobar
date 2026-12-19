@@ -178,7 +178,7 @@ struct Surfaces {
         }
         shots += [
             Shot(name: "popover-cpu-processes", kind: .popover) { try popover(.cpu, scroll: 1, dark: $0, to: $1) },
-            Shot(name: "popover-network-ports", kind: .popover) { try popover(.network, scroll: 1, dark: $0, to: $1) },
+            Shot(name: "popover-network-ports", kind: .popover) { try popover(.network, scroll: 0.58, dark: $0, to: $1) },
             Shot(name: "popover-sensors-fans", kind: .popover) { try popover(.sensors, scroll: 0.3, dark: $0, to: $1) }
         ]
         for (label, range) in [("1h", HistoryRange.hour), ("24h", .day), ("7d", .week), ("30d", .month)] {

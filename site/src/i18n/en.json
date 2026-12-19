@@ -12,13 +12,13 @@
     "popover-gpu": "GPU popover with a utilization graph, clock speed, power draw, frame rate and graphics memory in use.",
     "popover-memory": "Memory popover with how memory is used, a pressure graph and the processes using the most.",
     "popover-disks": "Disks popover with live read and write graphs, the busiest apps by disk activity and free space per volume.",
-    "popover-network": "Network popover with download and upload graphs, a latency chart and Wi-Fi signal details.",
+    "popover-network": "Network popover with download and upload graphs, the running projects and a latency chart.",
     "popover-sensors": "Sensors popover with a CPU temperature gauge, fan mode switcher, live fan speeds and temperature history.",
     "popover-power": "Battery popover with charge level, a Charging card with its limit slider, power flow, a charge chart and health.",
     "popover-time": "Time popover with a calendar, sunrise and sunset, world clocks and upcoming events.",
     "popover-weather": "Weather popover with current conditions, an hourly forecast and a five-day outlook.",
     "popover-cpu-processes": "CPU popover scrolled to the top processes by CPU use, each with its own small graph.",
-    "popover-network-ports": "Network popover scrolled to connection status, listening ports with stop buttons and the busiest apps by traffic.",
+    "popover-network-ports": "Network popover scrolled to a running project: its web server, database container and worker, with a Stop Project button.",
     "popover-sensors-fans": "Sensors popover scrolled to the fan modes, speed of each fan and the fan speed and temperature histories.",
     "popover-power-devices": "Battery popover scrolled to the charge chart, battery health, system power draw and Bluetooth accessory batteries.",
     "history-cpu-1h": "CPU usage history for the past hour, picked with the time range switcher.",
@@ -119,12 +119,12 @@
       "chip": "Grouped by app"
     },
     "ports": {
-      "title": "Know what's listening, and why.",
-      "body": "Listening ports show the project or container behind them, when there is one. Stop a forgotten dev server right from the popover.",
-      "fact1": "Project or container behind it",
+      "title": "Know what's running, project by project.",
+      "body": "Dev servers, workers and containers are grouped by the project they belong to, with their ports and memory. Stop a single port, or the whole project at once.",
+      "fact1": "Grouped by project folder",
       "fact2": "Docker Desktop, OrbStack, Colima",
-      "fact3": "Stop a port's process",
-      "chip": "The project behind it"
+      "fact3": "Stop a port, or the whole project",
+      "chip": "Grouped by project"
     },
     "history": {
       "title": "History that goes back 30 days.",

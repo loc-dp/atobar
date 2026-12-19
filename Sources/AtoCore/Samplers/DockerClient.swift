@@ -49,11 +49,18 @@ public struct DockerContainer: Equatable, Sendable {
     public let status: String?
     /// Which engine answered; set by the client when it fetches the list.
     public var runtime: ContainerRuntime?
+    /// The folder Docker Compose was run in; nil for a container started another way.
+    public let composeFolder: String?
+    /// The container's name in the Compose file: `db` for `shop-db-1`.
+    public let composeService: String?
 
     public init(
         id: String, name: String, image: String, ports: [DockerPortMapping],
-        status: String? = nil, runtime: ContainerRuntime? = nil
+        status: String? = nil, runtime: ContainerRuntime? = nil, composeFolder: String? = nil,
+        composeService: String? = nil
     ) {
+        self.composeService = composeService
+        self.composeFolder = composeFolder
         self.id = id
         self.name = name
         self.image = image
@@ -200,7 +207,9 @@ public enum DockerAPI {
         let image: String?
         let ports: [WirePort]?
         let status: String?
+        let labels: [String: String]?
         enum CodingKeys: String, CodingKey {
+            case labels = "Labels"
             case id = "Id"
             case names = "Names"
             case image = "Image"
@@ -219,8 +228,31 @@ public enum DockerAPI {
                 return DockerPortMapping(publicPort: publicPort, ip: port.ip, type: port.type ?? "tcp")
             }
             let status = wire.status.flatMap { $0.isEmpty ? nil : $0 }
-            return DockerContainer(id: wire.id, name: name, image: wire.image ?? "", ports: mappings, status: status)
+            let folder = wire.labels?["com.docker.compose.project.working_dir"].flatMap { $0.hasPrefix("/") ? $0 : nil }
+            return DockerContainer(
+                id: wire.id, name: name, image: wire.image ?? "", ports: mappings, status: status,
+                composeFolder: folder, composeService: wire.labels?["com.docker.compose.service"]
+            )
         }
+    }
+
+    private struct WireStats: Decodable {
+        struct Memory: Decodable {
+            let usage: UInt64?
+            let stats: [String: UInt64]?
+        }
+
+        let memory: Memory?
+        enum CodingKeys: String, CodingKey { case memory = "memory_stats" }
+    }
+
+    /// The memory `docker stats` shows: usage without the file cache, whose key depends on the cgroup
+    /// version. nil when the engine gave none.
+    public static func parseMemory(_ data: Data) -> UInt64? {
+        guard let memory = try? JSONDecoder().decode(WireStats.self, from: data).memory,
+              let usage = memory.usage, usage > 0 else { return nil }
+        let cache = memory.stats?["total_inactive_file"] ?? memory.stats?["inactive_file"] ?? 0
+        return cache < usage ? usage - cache : usage
     }
 
     public static func parseHTTPResponse(_ raw: Data) -> (status: Int, body: Data)? {
@@ -405,7 +437,11 @@ public final class DockerSocketTransport: DockerTransport, @unchecked Sendable {
 
 public final class DockerClient: @unchecked Sendable {
     private static let cacheLifetime: TimeInterval = 10
-    private static let actionTimeout: TimeInterval = 15
+    /// The engine answers a stop only once the container ended: 10 s by default, longer when a Compose
+    /// file sets `stop_grace_period`.
+    private static let stopTimeout: TimeInterval = 45
+    private static let killTimeout: TimeInterval = 15
+    private static let statsTimeout: TimeInterval = 3
 
     private let transport: DockerTransport?
     private let now: @Sendable () -> Date
@@ -413,6 +449,10 @@ public final class DockerClient: @unchecked Sendable {
     private var cached: [DockerContainer] = []
     private var fetchedAt: Date?
     private var inFlight: Task<Void, Never>?
+    private var cachedMemory: [String: UInt64] = [:]
+    private var memoryIDs: Set<String> = []
+    private var memoryFetchedAt: Date?
+    private var memoryInFlight = false
 
     public init(transport: DockerTransport?, now: @escaping @Sendable () -> Date = { Date() }) {
         self.transport = transport
@@ -435,20 +475,64 @@ public final class DockerClient: @unchecked Sendable {
         await startRefresh()?.value
     }
 
+    /// Last known memory of `ids`; asks the engine again in the background when that is older than 10 s
+    /// or the set changed. Never blocks.
+    public func memory(for ids: [String]) -> [String: UInt64] {
+        guard let transport, !ids.isEmpty else { return [:] }
+        let wanted = Set(ids.filter(Self.isValidID))
+        lock.lock()
+        let stale = memoryFetchedAt.map { now().timeIntervalSince($0) >= Self.cacheLifetime } ?? true
+        let result = cachedMemory.filter { wanted.contains($0.key) }
+        let starts = (stale || wanted != memoryIDs) && !memoryInFlight
+        if starts { memoryInFlight = true }
+        lock.unlock()
+        guard starts else { return result }
+        Task { [self] in
+            let fresh = await withTaskGroup(of: (String, UInt64?).self) { group in
+                for id in wanted {
+                    group.addTask {
+                        // `one-shot` skips the second sample, which only CPU needs and takes a second.
+                        let reply = await transport.request(
+                            method: "GET", path: "/containers/\(id)/stats?stream=false&one-shot=true",
+                            timeout: Self.statsTimeout
+                        )
+                        return (id, reply.flatMap { $0.status == 200 ? DockerAPI.parseMemory($0.body) : nil })
+                    }
+                }
+                var out: [String: UInt64] = [:]
+                for await (id, bytes) in group { out[id] = bytes }
+                return out
+            }
+            lock.withLock {
+                // One late answer keeps its last reading instead of blanking the row.
+                cachedMemory = cachedMemory.filter { wanted.contains($0.key) }.merging(fresh) { $1 }
+                memoryIDs = wanted
+                memoryFetchedAt = now()
+                memoryInFlight = false
+            }
+        }
+        return result
+    }
+
+    /// The id goes into the URL path: only what a Docker id or name can contain.
+    private static func isValidID(_ id: String) -> Bool {
+        !id.isEmpty && id != "." && id != ".."
+            && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "_.-".contains($0)) }
+    }
+
+    /// True when the container no longer runs: also when it had already stopped (304) or was removed (404).
     public func stop(containerID: String) async -> Bool {
-        await post(containerID, action: "stop", success: [204, 304])
+        await post(containerID, action: "stop", success: [204, 304, 404], timeout: Self.stopTimeout)
     }
 
+    /// The engine answers 409 to a kill of a container that is not running.
     public func kill(containerID: String) async -> Bool {
-        await post(containerID, action: "kill", success: [204])
+        await post(containerID, action: "kill", success: [204, 404, 409], timeout: Self.killTimeout)
     }
 
-    private func post(_ id: String, action: String, success: Set<Int>) async -> Bool {
-        // The id goes into the URL path: only what a Docker id or name can contain.
-        guard let transport, !id.isEmpty,
-              id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "_.-".contains($0)) }),
-              id != ".", id != ".." else { return false }
-        let reply = await transport.request(method: "POST", path: "/containers/\(id)/\(action)", timeout: Self.actionTimeout)
+    private func post(_ id: String, action: String, success: Set<Int>, timeout: TimeInterval) async -> Bool {
+        guard let transport, Self.isValidID(id) else { return false }
+        let reply = await transport.request(method: "POST", path: "/containers/\(id)/\(action)", timeout: timeout)
         return reply.map { success.contains($0.status) } ?? false
     }
 

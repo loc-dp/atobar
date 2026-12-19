@@ -113,9 +113,8 @@ export const TOUR_STEPS: ReadonlyArray<TourStep> = [
         shot: 'popover-network-ports',
         kind: 'popover',
         anchor: 'network',
-        focus: 70,
-        // The project name under the :3000 row
-        chip: { key: 'tour.ports.chip', x: 34, y: 713, side: 'left' },
+        // The row with the project's name
+        chip: { key: 'tour.ports.chip', x: 34, y: 217, side: 'left' },
       },
     ],
   },

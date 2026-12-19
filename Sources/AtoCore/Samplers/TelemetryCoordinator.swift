@@ -26,6 +26,7 @@ private final class SamplerRunner: @unchecked Sendable {
     let smart: SMARTMonitor
     let ioReport: IOReportSampling
     let ports: ListeningPortsScanning
+    let projects: ProjectScanning
     let docker: DockerClient
     /// Consecutive ticks that needed IOReport; see `IOReportCadence`. Sampler queue only.
     private var ioReportTicks = 0
@@ -35,6 +36,7 @@ private final class SamplerRunner: @unchecked Sendable {
         smart: SMARTMonitor,
         ioReport: IOReportSampling,
         ports: ListeningPortsScanning,
+        projects: ProjectScanning,
         docker: DockerClient,
         batteryReader: ((_ detailed: Bool) -> BatterySample)? = nil
     ) {
@@ -42,6 +44,7 @@ private final class SamplerRunner: @unchecked Sendable {
         self.smart = smart
         self.ioReport = ioReport
         self.ports = ports
+        self.projects = projects
         self.docker = docker
     }
 
@@ -71,7 +74,8 @@ private final class SamplerRunner: @unchecked Sendable {
         fetchPublicIP: Bool,
         fanControlAvailable: Bool,
         fanControlError: String?,
-        processSearchQuery: String
+        processSearchQuery: String,
+        portsView: PortsView = .ports
     ) -> TelemetrySnapshot {
         var next = previous ?? TelemetrySnapshot()
         next.timestamp = Date()
@@ -139,7 +143,13 @@ private final class SamplerRunner: @unchecked Sendable {
         // Container names come from the cache and never wait on Docker: the first scan shows
         // plain rows, a later tick adds the names.
         next.network.listeningPorts = plan.ports ? namedPorts() : nil
-        if !plan.ports { portsScanDate = nil }
+        next.network.projects = next.network.listeningPorts.map { ports in
+            projectList(ports: ports, pass: portsView == .projects ? pass : nil)
+        }
+        if !plan.ports {
+            portsScanDate = nil
+            projectCandidates = []
+        }
         if plan.modules.contains(.sensors) {
             let reading = sensors.sample(detailed: plan.detailedFor == .sensors || plan.detailedFor == .power)
             next.sensors = SensorsSample(
@@ -174,11 +184,27 @@ private final class SamplerRunner: @unchecked Sendable {
         let now = Date()
         if NetworkThrottle.isDue(now: now, last: portsScanDate, interval: Self.portsScanInterval) {
             portsScanRows = ports.scan()
+            projectCandidates = projects.candidates(for: portsScanRows)
             portsScanDate = now
         }
         let rows = portsScanRows
         guard rows.contains(where: { DockerAPI.isRuntimeProcess($0.processName) }) else { return rows }
         return DockerAPI.match(rows, containers: docker.containers())
+    }
+
+    /// Candidates of the last ports scan. Sampler queue only.
+    private var projectCandidates: [ProjectCandidate] = []
+
+    /// `pass` nil leaves memory and CPU out: the card shows ports, so nobody reads them.
+    private func projectList(ports: [ListeningPort], pass: ProcessPass?) -> ProjectList {
+        // Docker is asked only when an engine is running, as for the port names.
+        let hasEngine = ports.contains { $0.container != nil || DockerAPI.isRuntimeProcess($0.processName) }
+        let list = ProjectGrouping.list(
+            ports: ports, candidates: projectCandidates, containers: hasEngine ? docker.containers() : [],
+            home: FileManager.default.homeDirectoryForCurrentUser.path, exists: { access($0, F_OK) == 0 }
+        )
+        guard let pass else { return list }
+        return list.applying(rates: pass.rates, containerMemory: docker.memory(for: list.containerIDs))
     }
 
     private static func ioReportSensors(_ reading: IOReportReading) -> [SensorReading] {
@@ -335,6 +361,7 @@ public final class TelemetryCoordinator: ObservableObject {
         smartReader: SMARTReading = NVMeSMARTReader(),
         ioReport: IOReportSampling = IOReportSampler(),
         ports: ListeningPortsScanning = ListeningPortsScanner(),
+        projects: ProjectScanning = ProjectScanner(),
         docker: DockerClient = DockerClient(transport: DockerSocketTransport()),
         historyStore: HistoryStoring? = HistoryDatabase(url: HistoryDatabase.defaultURL),
         batteryReader: ((_ detailed: Bool) -> BatterySample)? = nil
@@ -343,7 +370,8 @@ public final class TelemetryCoordinator: ObservableObject {
         self.longHistory = HistoryRecorder(store: historyStore)
         self.docker = docker
         self.runner = SamplerRunner(
-            smart: SMARTMonitor(reader: smartReader), ioReport: ioReport, ports: ports, docker: docker,
+            smart: SMARTMonitor(reader: smartReader), ioReport: ioReport, ports: ports, projects: projects,
+            docker: docker,
             batteryReader: batteryReader
         )
     }
@@ -538,7 +566,8 @@ public final class TelemetryCoordinator: ObservableObject {
                 fetchPublicIP: currentSettings.fetchPublicIP,
                 fanControlAvailable: fanControlAvailable,
                 fanControlError: fanControlError,
-                processSearchQuery: searchQuery
+                processSearchQuery: searchQuery,
+                portsView: currentSettings.portsView
             )
             // A priming sample only sets the delta baselines; publishing resumes next tick.
             guard !prime else { return }
@@ -627,6 +656,7 @@ public final class TelemetryCoordinator: ObservableObject {
         if skipped.contains(.network) {
             out.network = blank.network
             out.network.listeningPorts = s.network.listeningPorts
+            out.network.projects = s.network.projects
         }
         if skipped.contains(.sensors) { out.sensors = blank.sensors }
         if skipped.contains(.power) { out.battery = blank.battery }

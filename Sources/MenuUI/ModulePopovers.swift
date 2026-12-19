@@ -137,7 +137,8 @@ public struct ModulePopoverRoot: View {
             NetworkPopoverSection(
                 network: snapshot.network, history: history, chart: chart, units: units, docker: telemetry.docker,
                 fetchPublicIP: $settingsStore.settings.fetchPublicIP,
-                pinnedPorts: $settingsStore.settings.pinnedPorts
+                pinnedPorts: $settingsStore.settings.pinnedPorts,
+                portsView: $settingsStore.settings.portsView
             )
         case .sensors:
             SensorsPopoverSection(
@@ -1167,6 +1168,8 @@ private struct NetworkPopoverSection: View {
     @Binding var fetchPublicIP: Bool
     /// `AppSettings.pinnedPorts`.
     @Binding var pinnedPorts: [UInt16]
+    /// `AppSettings.portsView`.
+    @Binding var portsView: PortsView
     @ObservedObject private var wifiAccess = WiFiNameAccess.shared
 
     var body: some View {
@@ -1193,6 +1196,19 @@ private struct NetworkPopoverSection: View {
                         color: .orange, timing: chart.timing,
                         export: export, format: compact)
             ChartFooter(chart: chart)
+        }
+
+        // High up, so it shows without scrolling: the ports and projects are what people open this for.
+        if NetworkLogic.showsPortsCard(ports: network.listeningPorts, pinned: pinnedPorts), let ports = network.listeningPorts {
+            ListeningPortsCard(
+                ports: ports,
+                projects: network.projects,
+                pinned: pinnedPorts,
+                capacity: units.capacity,
+                view: $portsView,
+                togglePin: { pinnedPorts = PinnedPorts.toggled(pinnedPorts, port: $0) },
+                docker: docker
+            )
         }
 
         if let ping = network.pingLatencyMs {
@@ -1273,15 +1289,6 @@ private struct NetworkPopoverSection: View {
                     )
                 }
             }
-        }
-
-        if NetworkLogic.showsPortsCard(ports: network.listeningPorts, pinned: pinnedPorts), let ports = network.listeningPorts {
-            ListeningPortsCard(
-                ports: ports,
-                pinned: pinnedPorts,
-                togglePin: { pinnedPorts = PinnedPorts.toggled(pinnedPorts, port: $0) },
-                docker: docker
-            )
         }
 
         if !network.topProcesses.isEmpty {
